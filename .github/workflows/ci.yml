@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 15 * * 1" # Mondays after the US open: re-check every CMC endpoint
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  live-cmc:
+    # Calls every endpoint PULSE uses against the real Pro API. Skipped when the repo has no CMC_API_KEY secret.
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    env:
+      CMC_API_KEY: ${{ secrets.CMC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Capture live evidence
+        run: |
+          if [ -z "$CMC_API_KEY" ]; then echo "No CMC_API_KEY secret; skipping live check."; exit 0; fi
+          npm run evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: cmc-live-evidence, path: evidence/live/, if-no-files-found: ignore }

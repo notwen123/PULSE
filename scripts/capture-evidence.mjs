@@ -48,4 +48,5 @@ for (const [name, path, params] of CALLS) {
   };
   await writeFile(`evidence/live/${name}.json`, JSON.stringify(out, null, 2));
   console.log(`${res.status} ${path} → evidence/live/${name}.json (credits: ${body?.status?.credit_count ?? "?"})`);
+  if (res.status !== 200 || Number(body?.status?.error_code ?? 0) !== 0) process.exitCode = 1;
 }
