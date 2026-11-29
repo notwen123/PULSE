@@ -60,7 +60,7 @@ async function PulseMarket({ currency }: { currency: string }) {
     <div className="flex flex-col gap-16">
       <section className="grid gap-px overflow-hidden rounded-2xl border bg-border md:grid-cols-2" style={{ boxShadow: "var(--shadow-paper)" }}>
         <div className="bg-paper p-7 sm:p-10">
-          <p className="eyebrow">01 · Market sentiment</p>
+          <p className="eyebrow">Market sentiment</p>
           {pulse.fearGreed ? (
             <>
               <TruthReceipt receipt={pulse.fearGreed.receipt} display={String(pulse.fearGreed.value)} className="mt-5">
@@ -76,7 +76,7 @@ async function PulseMarket({ currency }: { currency: string }) {
           )}
         </div>
         <div className="bg-paper p-7 sm:p-10">
-          <p className="eyebrow">02 · Market regime</p>
+          <p className="eyebrow">Market regime</p>
           {pulse.altcoinSeason ? (
             <>
               <TruthReceipt receipt={pulse.altcoinSeason.receipt} display={String(pulse.altcoinSeason.value)} className="mt-5">
@@ -94,10 +94,7 @@ async function PulseMarket({ currency }: { currency: string }) {
       </section>
 
       <section className="flex flex-col gap-6">
-        <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-pulse">03 · Global Market</span>
-          <span className="rule flex-1" />
-        </div>
+        <h2 className="display text-2xl sm:text-3xl">The wider crypto market</h2>
         {g ? (
           <>
             <dl className="grid grid-cols-2 gap-y-10 lg:grid-cols-4">
@@ -143,7 +140,7 @@ export default async function PulsePage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
       <header className="flex flex-col gap-5 border-b pb-10">
-        <p className="eyebrow">Today’s pulse · {today}</p>
+        <p className="eyebrow">{today}</p>
         <h1 className="display text-4xl leading-[1.05] sm:text-6xl">
           <Greeting />.
         </h1>
@@ -154,9 +151,7 @@ export default async function PulsePage() {
       </header>
 
       <section className="flex flex-col gap-6">
-        <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl border bg-paper" />}>
-          <WeekendTax />
-        </Suspense>
+        <WeekendTax />
         <BellCall />
         <PatienceSaved />
       </section>
@@ -166,10 +161,7 @@ export default async function PulsePage() {
       </Suspense>
 
       <section className="flex flex-col gap-6">
-        <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-pulse">04 · Your Rwas</span>
-          <span className="rule flex-1" />
-        </div>
+        <h2 className="display text-2xl sm:text-3xl">Assets you saved</h2>
         <SavedSnapshots currency={currency} />
       </section>
     </div>

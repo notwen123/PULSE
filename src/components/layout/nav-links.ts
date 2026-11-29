@@ -1,6 +1,6 @@
 /** App tabs. Explore groups search, the full RWA list and issuers. */
 export const NAV = [
-  { href: "/passport", label: "Explore", match: ["/passport"] },
+  { href: "/passport", label: "Assets", match: ["/passport"] },
   { href: "/ledger", label: "Reopen Ledger", match: ["/ledger"] },
   { href: "/assets", label: "All RWAs", match: ["/assets"] },
   { href: "/issuers", label: "Issuers", match: ["/issuers"] },

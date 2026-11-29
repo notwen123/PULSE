@@ -13,6 +13,8 @@ export function AfterTheBell({ rwaId }: { rwaId: number }) {
   const g = useJson<BellGap>(`/api/bell-gap?rwa_id=${rwaId}`);
   const b = useJson<LedgerBasket>("/api/ledger");
   const h = b && b.live ? b.headline : null;
+  // Distinct closures, not token-windows: the same weekend graded for 12 tokens is still one weekend.
+  const closures = b && b.live ? new Set(b.assets.flatMap((a) => a.tokens.flatMap((t) => t.windows.filter((w) => w.kind === "weekend").map((w) => w.reopenAt)))).size : 0;
 
   return (
     <>
@@ -21,12 +23,12 @@ export function AfterTheBell({ rwaId }: { rwaId: number }) {
         <div className="grid gap-12 border-t border-night-line pt-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">
             <h2 className="display text-4xl leading-[1.1] sm:text-5xl">
-              Across {h.weekendWindows} weekends, the weekend price missed Monday&apos;s open by a median {pct(h.weekendAbsErrorBps)}.
+              Over the last {closures} weekend and holiday closures, token prices missed the next open by a median {pct(h.weekendAbsErrorBps)}.
             </h2>
             <p className="max-w-xl text-[17px] leading-relaxed text-night-muted">
-              The Reopen Ledger grades every closed-market price for {h.tokens} tokens on the top-ranked stocks against where the share actually opened. The token
-              beat Friday&apos;s close as a forecast in {h.beatCloseRate == null ? "—" : `${Math.round(h.beatCloseRate * 100)}%`} of weekends, so it carries real
-              information. It just isn&apos;t the price until the bell says so.
+              The Reopen Ledger graded {h.weekendWindows} closed-market windows across {h.tokens} tokens on the top-ranked stocks against where each share actually
+              opened. The token beat the last close as a forecast {h.beatCloseRate == null ? "—" : `${Math.round(h.beatCloseRate * 100)}%`} of the time, so it carries
+              real information. It just isn&apos;t the price until the bell says so.
             </p>
             <Link href="/ledger" className="self-start rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
               See every window
