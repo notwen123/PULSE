@@ -11,6 +11,24 @@ import { Hero } from "@/components/landing/hero";
 import { Reveal } from "@/components/landing/reveal";
 import { IdentityGraph } from "@/components/rwa/identity-graph";
 import { ReceiptDocument, TruthReceipt } from "@/components/receipt/truth-receipt";
+import { getLedgerBasket } from "@/lib/api/ledger";
+
+/** The one reopen-graded number, first thing on the page. */
+async function LedgerHeadline() {
+  const b = await getLedgerBasket().catch(() => null);
+  const h = b?.headline;
+  if (!b?.live || !h || h.weekendPremiumBps == null) return null;
+  return (
+    <Link href="/ledger" className="surface flex flex-col gap-2 p-7 transition-colors hover:border-foreground/25 sm:p-10">
+      <p className="text-sm font-medium text-pulse">Reopen Ledger · {h.weekendWindows} weekends graded · {h.tokens} tokens</p>
+      <p className="text-2xl leading-snug font-semibold tracking-[-0.02em] sm:text-3xl">
+        Weekend buyers of tokenized stocks paid a median {h.weekendPremiumBps > 0 ? "+" : ""}
+        {h.weekendPremiumBps} bps versus where the share reopened on Monday.
+      </p>
+      <p className="text-sm text-muted-foreground">Token prices from CMC history; reopen from the listed share. See every window →</p>
+    </Link>
+  );
+}
 
 /** The one asset the landing follows end to end. Real CMC data, never a mockup. */
 async function loadFeatured(currency: string): Promise<Passport | null> {
@@ -77,6 +95,10 @@ export default async function Landing() {
       <Hero featured={featured} mode={mode} />
 
       <div className="mx-auto flex max-w-6xl flex-col gap-28 px-4 sm:px-6">
+        <Suspense fallback={null}>
+          <LedgerHeadline />
+        </Suspense>
+
         {/* 01 — Identity */}
         {featured && (
           <section className="flex flex-col gap-10">
@@ -124,8 +146,8 @@ export default async function Landing() {
 
         {/* 04 — Daily Pulse */}
         <section className="flex flex-col gap-10">
-          <Head n="04 · Daily Pulse" title="Your market in sixty seconds.">
-            Sentiment, market regime and the assets you saved — each number with its receipt.
+          <Head n="04 · Pulse" title="Your tokenized-stock week, graded at the reopen.">
+            Last weekend&apos;s tax, your Monday Bell Call, what waiting saved you, plus market context, each number with its receipt.
           </Head>
           <Suspense fallback={<div className="h-36 animate-pulse rounded-2xl border bg-paper" />}>
             <PulseTeaser currency={currency} />

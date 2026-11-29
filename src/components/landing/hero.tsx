@@ -73,11 +73,11 @@ export function Hero({ featured, mode }: { featured: Passport | null; mode: Data
           {mode === "live" ? "Live CoinMarketCap data" : "Demo data"}
         </p>
         <h1 className="mt-6 text-5xl leading-[1.02] font-semibold tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-          What exactly are you <span className="text-pulse">buying?</span>
+          Is this price <span className="text-pulse">real right now?</span>
         </h1>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
-          One company can hide behind a dozen tokens, issuers and chains. PULSE finds the real-world asset behind each one — and
-          gives every number a receipt from CoinMarketCap.
+          A tokenized stock&apos;s price is only checkable while the market is open. AfterBell tells you, before you trade, whether the price is real, whether
+          you can get out at your size, and how gaps like this ended at the last reopens. Every number has a receipt from CoinMarketCap.
         </p>
         <div className="mt-8">
           <RwaSearch />
@@ -86,8 +86,11 @@ export function Hero({ featured, mode }: { featured: Passport | null; mode: Data
           <span className="flex items-center gap-2">
             <Verified status="verified" /> on every key number
           </span>
+          <Link href="/ledger" className="underline-offset-4 hover:text-foreground hover:underline">
+            Reopen Ledger →
+          </Link>
           <Link href="/developers" className="underline-offset-4 hover:text-foreground hover:underline">
-            Evidence API →
+            MCP &amp; Evidence API →
           </Link>
         </div>
       </div>
