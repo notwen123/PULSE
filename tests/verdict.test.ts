@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectUnit, preTradeCheck, priceImpact, type CheckInput } from "@/lib/verdict";
+import { detectUnit, mixedUnits, preTradeCheck, priceImpact, type CheckInput } from "@/lib/verdict";
 
 const open = { open: true, state: "regular" as const, nextOpen: "2026-12-01T14:30:00.000Z" };
 const closed = { open: false, state: "weekend" as const, nextOpen: "2026-11-30T14:30:00.000Z" };
@@ -67,6 +67,10 @@ describe("helpers", () => {
   it("priceImpact follows the constant-product estimate", () => {
     expect(priceImpact(1_000, 2_000_000)).toBeCloseTo(0.000999, 5);
     expect(priceImpact(1_000, null)).toBeNull();
+  });
+  it("mixedUnits flags an average that blends unit scales", () => {
+    expect(mixedUnits([135, 1365, 136])).toBe(true); // KLA-style: one wrapper = 10 shares
+    expect(mixedUnits([400, 401, 399.5, null])).toBe(false);
   });
   it("detectUnit only snaps to clean multiples", () => {
     expect(detectUnit(1.04)).toBe(1);

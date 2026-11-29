@@ -15,6 +15,7 @@ import type {
   RwaListRow,
 } from "@/lib/types";
 import { getReference } from "./reference";
+import { mixedUnits } from "@/lib/verdict";
 import { SESSION_BOUND } from "@/lib/session";
 import { CmcError, cmcGet, demoResult, hasCmcKey, type CmcResult } from "./cmc";
 import type {
@@ -215,6 +216,10 @@ export async function getPassport(rwaId: number, currency: string): Promise<Pass
     quoteItem && !(quotes instanceof Error)
       ? normalizeTokens(quoteItem, quotes.meta, currency, { cryptoInfo }, quoteIndex)
       : [];
+
+  if (mixedUnits(tokens.map((t) => t.price))) {
+    warnings.push("Token prices sit on different unit scales, so CMC's average tokenized price blends units. Treat the aggregate as indicative; check each token.");
+  }
 
   // Issuers come from tokens[].issuer_id; the directory only adds counts and websites.
   const issuers = [...new Map(tokens.flatMap((t) => (t.issuer ? [[t.issuer.id, t.issuer] as const] : []))).values()].map(

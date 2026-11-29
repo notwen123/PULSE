@@ -69,6 +69,17 @@ export const CLOSED_BAND = 0.02;
 export const MAX_IMPACT = 0.02;
 const UNITS = [0.001, 0.01, 0.1, 0.5, 2, 4, 5, 8, 10, 20, 25, 50, 100, 1000];
 
+/**
+ * True when an asset's token prices sit on different unit scales (one token =
+ * 10 shares next to one = 1 share), so CMC's average_tokenized_price blends units.
+ */
+export function mixedUnits(prices: (number | null)[]): boolean {
+  const ps = prices.filter((p): p is number => p != null && p > 0).sort((a, b) => a - b);
+  if (ps.length < 2) return false;
+  const mid = ps[ps.length >> 1];
+  return ps.some((p) => detectUnit(p / mid) !== 1 || p / mid < 0.5);
+}
+
 /** Constant-product estimate: selling S into a pool with L total USD liquidity moves price ~ S / (L/2 + S). */
 export function priceImpact(sizeUsd: number, liquidityUsd: number | null | undefined): number | null {
   if (liquidityUsd == null || !(liquidityUsd > 0) || !(sizeUsd > 0)) return null;
