@@ -40,6 +40,17 @@ PULSE entered Round 1 ([build #49280](https://dorahacks.io/build/49280)) as an i
 | **MCP server** | `pre_trade_check`, `market_session`, `door_status`, `reopen_grade` for agents (`npm run mcp`) | via the API |
 | **CI** | Lint, 64 tests and build on every push; a weekly live check of every CMC endpoint when a `CMC_API_KEY` secret is set | All |
 
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/landing.jpg" alt="Landing: a live AfterBell verdict for TSLAx as the hero" /><br/><sub><b>Landing.</b> The hero is a live check, rendered from real data on every visit.</sub></td>
+<td width="50%"><img src="docs/screenshots/bell-gap.jpg" alt="The bell gap: the share freezes at the close, the token keeps trading, the reopen grades it" /><br/><sub><b>The bell gap.</b> Scroll through the latest US market closure, hour by hour, graded at the reopen.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/afterbell.jpg" alt="AfterBell pre-trade check on the Tesla Passport" /><br/><sub><b>AfterBell.</b> One verdict, the evidence rows, numbered receipts and the issuer's door.</sub></td>
+<td width="50%"><img src="docs/screenshots/ledger.jpg" alt="Reopen Ledger headline and issuer ranking" /><br/><sub><b>Reopen Ledger.</b> 160 closed-market windows on 12 tokens, graded against the next open.</sub></td>
+</tr>
+</table>
+
 **Outside CMC, said plainly:** CMC has no quote for the listed share, so the reference price and the reopen open come from Yahoo Finance's public chart API. They are labelled *Outside CMC* and never marked verified. See [COMPARISON.md](COMPARISON.md) for how this differs from other RWA entries, and [FEEDBACK.md §9](FEEDBACK.md#9-round-2-afterbell-29-nov-2026) for what the API made hard.
 
 ---
