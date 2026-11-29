@@ -45,7 +45,7 @@ export async function tokenDepth(contracts: { platform: string; address: string 
     .slice(0, 4)
     .map(async (c) => {
       const platform = PLATFORM[c.platform];
-      const r = await cmcGet<CmcPool[] | { pools?: CmcPool[] }>(DEX_POOLS, { platform, address: c.address }, { revalidate: 300, keyless: true });
+      const r = await cmcGet<CmcPool[] | { pools?: CmcPool[] }>(DEX_POOLS, { platform, address: c.address }, { revalidate: 300, preferKeyless: true });
       const pools = Array.isArray(r.data) ? r.data : (r.data.pools ?? []);
       const best = pools
         .map((p, i) => ({ p, i, liq: asNum(p.liqUsd ?? p.liquidity) }))

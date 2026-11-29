@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { CommandPalette } from "@/components/search/command-palette";
 import { HeaderShell } from "@/components/layout/site-nav";
 
 const LINKS = [
-  ["/passport", "Explore"],
+  ["/passport", "Assets"],
+  ["/ledger", "Reopen Ledger"],
   ["/pulse", "Pulse"],
-  ["/saved", "Saved"],
-  ["/developers", "Developer"],
+    ["/developers", "Developer"],
 ] as const;
 
 /** Landing nav: wordmark + descriptor, four doors into the app, one Launch App. */
@@ -31,9 +30,9 @@ export function LandingHeader() {
           <span className="hidden h-6 w-px bg-border sm:block" />
           <Link
             href="/passport"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-transform duration-150 hover:-translate-y-px"
+            className="inline-flex h-10 items-center rounded-full bg-action px-5 text-sm font-medium text-action-foreground transition-opacity hover:opacity-90"
           >
-            Launch App <ArrowRight className="size-4" />
+            Open the app
           </Link>
         </div>
       </div>

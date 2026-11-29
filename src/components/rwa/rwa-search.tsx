@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { ASSET_TYPE_LABEL } from "@/lib/format";
 import type { RwaIdentity } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -124,9 +124,9 @@ export function RwaSearch({ variant = "hero", autoFocus = false }: { variant?: "
           ) : hero ? (
             <button
               type="submit"
-              className="hidden items-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full bg-action px-4 py-2 text-sm font-medium text-action-foreground transition-opacity hover:opacity-90 sm:inline-flex"
             >
-              Identify <ArrowRight className="size-4" />
+              Check
             </button>
           ) : null}
         </form>

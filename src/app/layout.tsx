@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 // Serif for the voice, Plex for interface and numbers, Plex Mono only for literal code.
-const serif = Newsreader({ variable: "--font-instrument", subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], axes: ["opsz"] });
+const serif = Newsreader({ variable: "--font-instrument", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 const sans = IBM_Plex_Sans({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500", "600"] });
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 

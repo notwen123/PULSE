@@ -55,6 +55,8 @@ interface FetchOpts {
   revalidate: number;
   /** Fall back to CMC's keyless /public-api prefix when no key is configured. */
   keyless?: boolean;
+  /** Always use the keyless /public-api path, even with a key: spares the key's per-minute limit and credits. */
+  preferKeyless?: boolean;
 }
 
 /** Maps HTTP status or CMC status.error_code (1001 invalid key … 1011 rate limits) to an error kind. */
@@ -81,7 +83,7 @@ export async function cmcGet<T>(
   opts: FetchOpts
 ): Promise<CmcResult<T>> {
   const key = process.env.CMC_API_KEY?.trim();
-  const useKeyless = !key && opts.keyless;
+  const useKeyless = Boolean(opts.preferKeyless || (!key && opts.keyless));
   if (!key && !useKeyless) {
     throw new CmcError("missing_key", "CMC_API_KEY is not configured", endpoint);
   }
@@ -92,7 +94,7 @@ export async function cmcGet<T>(
   const path = useKeyless ? `/public-api${endpoint}` : endpoint;
   const url = `${baseUrl()}${path}${Object.keys(clean).length ? `?${new URLSearchParams(clean)}` : ""}`;
   const headers: HeadersInit = { Accept: "application/json" };
-  if (key) headers["X-CMC_PRO_API_KEY"] = key;
+  if (key && !useKeyless) headers["X-CMC_PRO_API_KEY"] = key;
 
   let lastError: CmcError | null = null;
 

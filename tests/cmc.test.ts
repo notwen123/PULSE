@@ -62,3 +62,16 @@ describe("parseRwaIds", () => {
     expect(parseRwaIds("1,2,3", 2)).toBeNull();
   });
 });
+
+describe("preferKeyless", () => {
+  it("uses /public-api and never sends the key, even when one is set", async () => {
+    process.env.CMC_API_KEY = "test-key";
+    const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => json({ data: [], status: { error_code: 0 } }));
+    vi.stubGlobal("fetch", fetch);
+    await cmcGet("/v1/k-line/candles", { interval: "1h" }, { revalidate: 60, preferKeyless: true });
+    expect(String(fetch.mock.calls[0][0])).toContain("/public-api/v1/k-line/candles");
+    expect((fetch.mock.calls[0][1]?.headers as Record<string, string>)["X-CMC_PRO_API_KEY"]).toBeUndefined();
+    vi.unstubAllGlobals();
+    delete process.env.CMC_API_KEY;
+  });
+});

@@ -289,3 +289,16 @@ export async function getProfile(rwaId: number) {
   if (!item) throw new CmcError("not_found", "CMC returned no metadata for this rwa_id", RWA.info);
   return { mode: info.meta.mode, profile: normalizeProfile(item), meta: info.meta };
 }
+
+/**
+ * Tokens (with chains and contracts) for several assets in two CMC calls:
+ * one batched quotes call, one batched crypto-info call. For the ledger basket.
+ */
+export async function tokensFor(rwaIds: number[]): Promise<Map<number, { symbol: string; name: string; tokens: Passport["tokens"] }>> {
+  const q = await fetchQuotes(rwaIds, "usd");
+  const ids = q.data.rwa_assets.flatMap((a) => (a.tokens ?? []).map((t) => t.crypto_id)).filter((id) => typeof id === "number");
+  const info = await fetchCryptoInfo([...new Set(ids)]).catch(() => new Map<number, CmcCryptoInfoItem>());
+  return new Map(
+    q.data.rwa_assets.map((a, i) => [a.rwa_id, { symbol: a.symbol, name: a.name, tokens: normalizeTokens(a, q.meta, "usd", { cryptoInfo: info }, i) }])
+  );
+}

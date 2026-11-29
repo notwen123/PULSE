@@ -1,170 +1,225 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { getCurrency } from "@/app/actions/currency";
-import { getDailyPulse } from "@/lib/api/global";
-import { dataMode, getPassport, searchRwa } from "@/lib/api/rwa";
-import { toVerifyJson } from "@/lib/api/verify";
+import { getBellGap } from "@/lib/api/bell-gap";
+import { checkTrade, type PreTradeAnswer } from "@/lib/api/check";
+import { getLedgerBasket } from "@/lib/api/ledger";
+import { getPassport, searchRwa } from "@/lib/api/rwa";
 import { formatMoney } from "@/lib/format";
 import type { Passport } from "@/lib/types";
-import { Hero } from "@/components/landing/hero";
-import { Reveal } from "@/components/landing/reveal";
-import { IdentityGraph } from "@/components/rwa/identity-graph";
-import { ReceiptDocument, TruthReceipt } from "@/components/receipt/truth-receipt";
-import { getLedgerBasket } from "@/lib/api/ledger";
+import { RwaSearch } from "@/components/rwa/rwa-search";
+import { SessionClock } from "@/components/session-clock";
+import { VerdictTicket } from "@/components/landing/verdict-ticket";
+import { BellGapChart } from "@/components/landing/bell-gap";
+import { ReceiptDocument } from "@/components/receipt/truth-receipt";
+import { WeekendTax } from "@/components/pulse/weekend-tax";
 
-/** The one reopen-graded number, first thing on the page. */
-async function LedgerHeadline() {
-  const b = await getLedgerBasket().catch(() => null);
-  const h = b?.headline;
-  if (!b?.live || !h || h.weekendPremiumBps == null) return null;
-  return (
-    <Link href="/ledger" className="surface flex flex-col gap-2 p-7 transition-colors hover:border-foreground/25 sm:p-10">
-      <p className="text-sm font-medium text-pulse">Reopen Ledger · {h.weekendWindows} weekends graded · {h.tokens} tokens</p>
-      <p className="text-2xl leading-snug font-semibold tracking-[-0.02em] sm:text-3xl">
-        Weekend buyers of tokenized stocks paid a median {h.weekendPremiumBps > 0 ? "+" : ""}
-        {h.weekendPremiumBps} bps versus where the share reopened on Monday.
-      </p>
-      <p className="text-sm text-muted-foreground">Token prices from CMC history; reopen from the listed share. See every window →</p>
-    </Link>
-  );
-}
+// Live data on every visit: building it on a machine without CMC access would bake in an empty page.
+export const dynamic = "force-dynamic";
 
-/** The one asset the landing follows end to end. Real CMC data, never a mockup. */
-async function loadFeatured(currency: string): Promise<Passport | null> {
+/** The asset the landing follows end to end. Real CMC data, never a mockup. */
+async function loadFeatured(): Promise<{ p: Passport; check: PreTradeAnswer | null } | null> {
   try {
     const { results } = await searchRwa("TSLA");
     const hit = results.find((r) => r.symbol === "TSLA") ?? results[0];
-    return hit ? await getPassport(hit.rwaId, currency) : null;
+    if (!hit) return null;
+    const [p, check] = await Promise.all([getPassport(hit.rwaId, "usd"), checkTrade({ rwaId: hit.rwaId, side: "buy", sizeUsd: 1000 }).catch(() => null)]);
+    return { p, check };
   } catch {
     return null;
   }
 }
 
-function Head({ n, title, children }: { n: string; title: string; children?: React.ReactNode }) {
-  return (
-    <Reveal className="flex max-w-2xl flex-col gap-3">
-      <p className="text-sm font-medium text-pulse">{n}</p>
-      <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{title}</h2>
-      {children && <p className="text-lg leading-relaxed text-muted-foreground">{children}</p>}
-    </Reveal>
-  );
+async function BellGapSection({ p }: { p: Passport }) {
+  const g = await getBellGap(p).catch(() => null);
+  if (!g) return null;
+  return <BellGapChart g={g} />;
 }
 
-async function PulseTeaser({ currency }: { currency: string }) {
-  const pulse = await getDailyPulse(currency);
-  const cells = [
-    pulse.fearGreed && { label: "Market sentiment", value: pulse.fearGreed.value, note: pulse.fearGreed.classification ?? "", receipt: pulse.fearGreed.receipt },
-    pulse.altcoinSeason && { label: "Altcoin Season Index", value: pulse.altcoinSeason.value, note: "out of 100", receipt: pulse.altcoinSeason.receipt },
-  ].filter((c) => !!c);
-  if (!cells.length) return <p className="text-sm text-muted-foreground">Market context is unavailable right now.</p>;
+async function LedgerFinding() {
+  const b = await getLedgerBasket().catch(() => null);
+  const h = b?.headline;
+  if (!b?.live || !h || h.weekendPremiumBps == null) return null;
+  const pct = (bps: number | null) => (bps == null ? "—" : `${(bps / 100).toFixed(2)}%`);
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {cells.map((c) => (
-        <div key={c.label} className="surface p-6">
-          <p className="text-sm text-muted-foreground">{c.label}</p>
-          <TruthReceipt receipt={c.receipt} display={String(c.value)} className="mt-2">
-            <span className="flex items-baseline gap-2">
-              <span className="text-5xl font-semibold tracking-tight tabular">{c.value}</span>
-              <span className="text-lg text-muted-foreground">{c.note}</span>
-            </span>
-          </TruthReceipt>
-        </div>
-      ))}
+    <div className="grid gap-12 border-t border-night-line pt-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-5">
+        <h2 className="display text-4xl leading-[1.1] sm:text-5xl">
+          Across {h.weekendWindows} weekends, the weekend price missed Monday&apos;s open by {pct(h.weekendAbsErrorBps)}.
+        </h2>
+        <p className="max-w-xl text-[17px] leading-relaxed text-night-muted">
+          The Reopen Ledger grades every closed-market price for {h.tokens} tokens on the top-ranked stocks against where the share actually opened. Weekend
+          buyers paid a median {h.weekendPremiumBps > 0 ? "+" : ""}
+          {pct(h.weekendPremiumBps)} versus the open, and the token beat Friday&apos;s close as a forecast in {h.beatCloseRate == null ? "—" : `${Math.round(h.beatCloseRate * 100)}%`} of
+          weekends.
+        </p>
+        <Link href="/ledger" className="self-start rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
+          See every window
+        </Link>
+      </div>
+      <div>
+        <p className="text-sm text-night-muted">Median miss against the reopen, by issuer</p>
+        <ol className="mt-3 divide-y divide-night-line border-y border-night-line">
+          {b.byIssuer.slice(0, 6).map((i) => (
+            <li key={i.issuer} className="flex items-baseline justify-between gap-4 py-3 text-[15px]">
+              <span>{i.issuer}</span>
+              <span className="tabular text-night-muted">
+                <span className="text-night-text">{pct(i.medianAbsErrorBps)}</span> over {i.windows} windows
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }
 
+const CHECKS = [
+  ["The session", "Is the US market open? When it isn't, nothing live can confirm a token's price, so the check widens its band and says so."],
+  ["The share", "The listed share's live price, or its last after-hours print. A token is measured against it, not against other tokens."],
+  ["The exit", "The deepest DEX pool for that exact token, and how far your order size would move it. Pools that haven't traded in a day are flagged."],
+  ["The door", "What you legally hold, how the issuer lets holders in and out, the minimum, and whether it's open where you live. From the issuer's own documents."],
+] as const;
+
 export default async function Landing() {
-  const currency = await getCurrency();
-  const featured = await loadFeatured(currency);
-  const mode = dataMode();
-  const agg = featured?.aggregate;
-  const priceReceipt = agg?.receipts.averageTokenizedPrice;
-  const verifyJson =
-    featured && agg && priceReceipt
-      ? toVerifyJson(
-          "rwa-quote",
-          `Average tokenized price of ${featured.profile.symbol}: ${formatMoney(agg.averageTokenizedPrice, featured.currency)} (aggregate across tracked tokens).`,
-          priceReceipt
-        )
-      : null;
+  const featured = await loadFeatured();
+  const check = featured?.check ?? null;
+  const priceReceipt = featured?.p.aggregate?.receipts.averageTokenizedPrice;
 
   return (
     <>
-      <Hero featured={featured} mode={mode} />
+      {/* Hero: the answer, live */}
+      <section className="mx-auto grid max-w-7xl items-center gap-14 px-4 pt-14 pb-24 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20 lg:px-10 lg:pt-20">
+        <div className="flex min-w-0 flex-col gap-7">
+          <SessionClock className="self-start rounded-full border bg-paper px-3 py-1" />
+          <h1 className="display text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-[4.25rem]">Know if a tokenized stock&apos;s price is real before you trade.</h1>
+          <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+            Tokenized stocks trade around the clock. The shares behind them don&apos;t. PULSE checks a token against its share, the market session, its pools and its
+            issuer&apos;s terms, and shows you the receipt for every number.
+          </p>
+          <RwaSearch />
+          <p className="text-sm text-muted-foreground">
+            Building an agent?{" "}
+            <Link href="/developers" className="font-medium text-action hover:underline">
+              Use the API and MCP server
+            </Link>
+          </p>
+        </div>
+        <div className="min-w-0">
+          {check ? (
+            <VerdictTicket a={check} />
+          ) : (
+            <p className="rounded-[var(--radius-panel)] border bg-paper p-6 text-sm text-muted-foreground">The live check couldn&apos;t load from CMC right now. Search for any token on the left.</p>
+          )}
+        </div>
+      </section>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-28 px-4 sm:px-6">
-        <Suspense fallback={null}>
-          <LedgerHeadline />
-        </Suspense>
-
-        {/* 01 — Identity */}
-        {featured && (
-          <section className="flex flex-col gap-10">
-            <Head n="01 · Identity" title="Find the asset behind the token.">
-              CMC resolves every tokenized asset to one stable RWA ID. PULSE shows who issued each token and which chain it lives on.
-            </Head>
-            <Reveal className="surface px-4 py-10 sm:px-10">
-              <IdentityGraph passport={featured} compact />
-            </Reveal>
-          </section>
-        )}
-
-        {/* 02 — Receipt */}
-        {featured && agg && priceReceipt && (
-          <section id="provenance" className="grid scroll-mt-24 gap-10 lg:grid-cols-2 lg:items-center">
-            <div className="flex flex-col gap-6">
-              <Head n="02 · Receipt" title="Every number comes with a receipt.">
-                Tap any value to see the exact CMC endpoint and field, CMC’s timestamp, when PULSE fetched it, the credit cost and a
-                SHA-256 fingerprint of the response.
-              </Head>
-            </div>
-            <Reveal className="overflow-hidden rounded-2xl border" >
-              <ReceiptDocument receipt={priceReceipt} display={formatMoney(agg.averageTokenizedPrice, featured.currency)} animate={false} />
-            </Reveal>
-          </section>
-        )}
-
-        {/* 03 — Evidence API */}
-        {verifyJson && (
-          <section className="grid gap-10 lg:grid-cols-2 lg:items-center">
-            <Head n="03 · Evidence API" title="Agents get the proof too.">
-              The same receipts as JSON from /api/verify: the answer, the value, and everything needed to check it.
-            </Head>
-            <Reveal className="overflow-hidden rounded-2xl border bg-foreground text-background">
-              <div className="flex items-center justify-between border-b border-background/15 px-4 py-2.5 text-xs">
-                <code className="truncate font-mono opacity-80">GET /api/verify?q=rwa-quote&amp;symbol={featured!.profile.symbol}</code>
-                <Link href="/developers" className="inline-flex shrink-0 items-center gap-1 opacity-80 hover:opacity-100">
-                  Run live <ArrowUpRight className="size-3" />
-                </Link>
-              </div>
-              <pre className="max-h-96 overflow-auto p-5 font-mono text-[12px] leading-relaxed">{JSON.stringify(verifyJson, null, 2)}</pre>
-            </Reveal>
-          </section>
-        )}
-
-        {/* 04 — Daily Pulse */}
-        <section className="flex flex-col gap-10">
-          <Head n="04 · Pulse" title="Your tokenized-stock week, graded at the reopen.">
-            Last weekend&apos;s tax, your Monday Bell Call, what waiting saved you, plus market context, each number with its receipt.
-          </Head>
-          <Suspense fallback={<div className="h-36 animate-pulse rounded-2xl border bg-paper" />}>
-            <PulseTeaser currency={currency} />
-          </Suspense>
-        </section>
-
-        {/* CTA */}
-        <section className="surface flex flex-col items-start gap-6 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Every asset explained.</h2>
-            <p className="mt-2 text-lg text-muted-foreground">Every number comes with a receipt.</p>
+      {/* After the bell */}
+      <section className="night relative isolate overflow-clip">
+        <div className="relative h-[68vh] min-h-[460px]">
+          <Image src="/photos/nyse-night.jpg" alt="The New York Stock Exchange at night, its columns lit, the street empty" fill priority={false} sizes="100vw" className="object-cover object-[50%_35%]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-night/30 via-night/55 to-night" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-10">
+            <h2 className="display max-w-3xl text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">The bell stops at 4 PM. The tokens don&apos;t.</h2>
+            <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-night-muted">
+              The US stock market is closed for about 135 of the 168 hours in a week. Here is last weekend for Tesla, hour by hour. Scroll to watch it unfold.
+            </p>
           </div>
-          <Link href="/passport" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90">
-            Explore assets <ArrowRight className="size-4" />
-          </Link>
+        </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          {featured && (
+            <Suspense fallback={<div className="h-[60vh]" />}>
+              <BellGapSection p={featured.p} />
+            </Suspense>
+          )}
+          <div className="pb-24">
+            <Suspense fallback={null}>
+              <LedgerFinding />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
+      {/* What gets checked */}
+      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-28 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:px-10">
+        <div className="flex flex-col gap-4">
+          <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Four checks, one answer.</h2>
+          <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
+            Pick a token, buy or sell, and an amount. AfterBell returns one verdict, from &ldquo;Fair now&rdquo; to &ldquo;Can&apos;t exit at this size&rdquo;, with the evidence
+            underneath.
+          </p>
+        </div>
+        <dl className="divide-y border-y">
+          {CHECKS.map(([t, d]) => (
+            <div key={t} className="grid gap-2 py-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
+              <dt className="text-[17px] font-semibold">{t}</dt>
+              <dd className="text-[15px] leading-relaxed text-muted-foreground">{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Receipts */}
+      {featured?.p.aggregate && priceReceipt && (
+        <section className="border-y bg-paper">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-28 sm:px-6 lg:grid-cols-2 lg:px-10">
+            <div className="flex flex-col gap-5">
+              <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Every number comes with a receipt you can check.</h2>
+              <p className="max-w-lg text-[17px] leading-relaxed text-muted-foreground">
+                Tap any figure to see the exact CoinMarketCap call and field it came from, when CMC updated it, when PULSE fetched it, what it cost, and a SHA-256
+                fingerprint of the response. PULSE serves that exact response too, so you can recompute the hash yourself.
+              </p>
+              <pre className="overflow-x-auto rounded-[var(--radius-chip)] border bg-background p-4 font-mono text-[12.5px] leading-relaxed">
+                {`curl -s "${process.env.SITE_URL ?? "https://pulse.zen-web.workers.dev"}/api/evidence?endpoint=…&hash=…" \\\n  | jq .matches   # true when the hash is reproduced`}
+              </pre>
+            </div>
+            <div className="overflow-hidden rounded-[var(--radius-panel)] border">
+              <ReceiptDocument receipt={priceReceipt} display={formatMoney(featured.p.aggregate.averageTokenizedPrice, featured.p.currency)} animate={false} />
+            </div>
+          </div>
         </section>
-      </div>
+      )}
+
+      {/* Weekly rhythm */}
+      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-28 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:px-10">
+        <div className="flex flex-col gap-4">
+          <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Your week, graded at the reopen.</h2>
+          <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
+            Pulse shows what last weekend cost token buyers, lets you call Monday&apos;s open, and counts what waiting saved you. It rewards checking, never trading.
+          </p>
+          <Link href="/pulse" className="mt-2 self-start rounded-full bg-action px-5 py-2.5 text-sm font-medium text-action-foreground">
+            Open Pulse
+          </Link>
+        </div>
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-[var(--radius-panel)] border bg-paper" />}>
+          <WeekendTax />
+        </Suspense>
+      </section>
+
+      {/* For agents */}
+      <section className="night">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:px-10">
+          <div className="flex flex-col gap-4">
+            <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Agents trade at 3 AM. Give them the check.</h2>
+            <p className="max-w-lg text-[17px] leading-relaxed text-night-muted">
+              The same verdict, evidence and receipts as JSON, and as an MCP server with four tools: pre-trade check, market session, issuer door and reopen grade.
+              The CMC key stays on the server.
+            </p>
+            <Link href="/developers" className="self-start rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
+              Read the developer guide
+            </Link>
+          </div>
+          <pre className="overflow-x-auto rounded-[var(--radius-panel)] border border-night-line bg-night-raised p-5 font-mono text-[12.5px] leading-relaxed text-night-text">
+            {check
+              ? JSON.stringify(
+                  { verdict: check.verdict.code, reason: check.verdict.reason, token: check.token.symbol, premium: check.verdict.premium, session: check.session.state, receipts: 3 },
+                  null,
+                  2
+                )
+              : `claude mcp add pulse -- node mcp/server.mjs`}
+          </pre>
+        </div>
+      </section>
     </>
   );
 }

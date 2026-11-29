@@ -102,6 +102,19 @@ export async function getReference(symbol: string): Promise<ReferencePrice | nul
   };
 }
 
+/** Hourly regular-session closes for the last month (the share's path on the bell-gap chart). */
+export async function getHourlyBars(symbol: string): Promise<{ at: string; close: number }[]> {
+  const c = await chart(symbol.toUpperCase(), { interval: "1h", range: "1mo" }, 1800);
+  if (!c) return [];
+  const ts = c.r.timestamp ?? [];
+  const close = c.r.indicators?.quote?.[0]?.close ?? [];
+  // Yahoo stamps an hourly bar at its start; move it to its end so it never leaks forward.
+  return ts.flatMap((t, i) => {
+    const v = num(close[i]);
+    return v != null ? [{ at: new Date((t + 3600) * 1000).toISOString(), close: v }] : [];
+  });
+}
+
 /** Daily session bars (open/close) for grading off-hours token prices against the reopen. */
 export async function getDailyBars(symbol: string, range = "6mo"): Promise<DailyBar[]> {
   const c = await chart(symbol.toUpperCase(), { interval: "1d", range }, 3600);

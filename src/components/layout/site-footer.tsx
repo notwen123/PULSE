@@ -11,10 +11,18 @@ export function SiteFooter() {
             <PulseMark className="size-5" />
             <span className="display text-2xl">Pulse</span>
           </div>
-          <p className="display mt-3 max-w-xs text-xl text-muted-foreground">Every asset explained. Every number comes with a receipt.</p>
+          <p className="display mt-3 max-w-xs text-xl text-muted-foreground">Know if the price is real before you trade.</p>
+          <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted-foreground">
+            Token data from CoinMarketCap. Listed-share prices come from outside CMC and are labelled that way. Photo of the NYSE at night by{" "}
+            <a href="https://www.pexels.com/@keenan-constance-545154/" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+              Keenan Constance
+            </a>{" "}
+            on Pexels.
+          </p>
         </div>
         <nav className="grid grid-cols-2 gap-2 text-sm text-muted-foreground" aria-label="Footer">
-          <Link href="/passport" className="hover:text-foreground">Explore</Link>
+          <Link href="/passport" className="hover:text-foreground">Assets</Link>
+          <Link href="/ledger" className="hover:text-foreground">Reopen Ledger</Link>
           <Link href="/pulse" className="hover:text-foreground">Pulse</Link>
           <Link href="/assets" className="hover:text-foreground">All RWAs</Link>
           <Link href="/saved" className="hover:text-foreground">Saved</Link>
@@ -22,9 +30,9 @@ export function SiteFooter() {
           <Link href="/developers" className="hover:text-foreground">Evidence API</Link>
         </nav>
         <div className="flex flex-col gap-3 text-xs text-muted-foreground">
-          <span className="eyebrow">Market data</span>
+          <span className="eyebrow">Data from</span>
           <Image src="/pulse/logos/coinmarketcap-wordmark.png" alt="CoinMarketCap" width={288} height={50} className="h-auto w-36 dark:invert" />
-          <p>Explains CMC-sourced data. Not investment advice; no buy or sell recommendations.</p>
+          <p>PULSE checks data. It isn&apos;t investment advice and never places trades.</p>
         </div>
       </div>
     </footer>

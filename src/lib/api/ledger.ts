@@ -4,7 +4,9 @@ import type { ResponseMeta } from "@/lib/types";
 import { barsFromKline } from "@/lib/ledger";
 import { CmcError, cmcGet, hasCmcKey } from "./cmc";
 import { getDailyBars } from "./reference";
-import { getPassport, listRwas } from "./rwa";
+import { unstable_cache } from "next/cache";
+import { getPassport, listRwas, tokensFor } from "./rwa";
+import type { TokenRepresentation } from "@/lib/types";
 
 export const OHLCV = "/v2/cryptocurrency/ohlcv/historical";
 export const KLINE = "/v1/k-line/candles";
@@ -18,7 +20,7 @@ async function klineHistory(contracts: { platform: string; address: string }[]):
   const order = ["solana", "ethereum", "bnb", "base", "arbitrum"];
   const c = [...contracts].filter((x) => DEX_PLATFORM[x.platform]).sort((a, b) => order.indexOf(a.platform) - order.indexOf(b.platform))[0];
   if (!c) return null;
-  const r = await cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "4h" }, { revalidate: 21_600, keyless: true });
+  const r = await cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "4h" }, { revalidate: 21_600, preferKeyless: true });
   return { bars: barsFromKline(r.data, 4 * 3_600_000), meta: r.meta };
 }
 const DAYS = 90;
@@ -70,38 +72,51 @@ export interface AssetLedger {
   sessions: number;
 }
 
-/** Reopen Ledger for one asset's most valuable priced tokens. */
-export async function getAssetLedger(rwaId: number, maxTokens = 4): Promise<AssetLedger> {
-  const p = await getPassport(rwaId, "usd");
-  const sessions = (await getDailyBars(p.profile.symbol, "6mo")).filter((b) => Date.parse(b.at) > Date.now() - (DAYS + 5) * 86_400_000);
-  const top = p.tokens.filter((t) => t.price != null).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, maxTokens);
+type Mode = "ohlcv" | "kline";
+
+/** One probe per request: does this key's plan include OHLCV history? If not, every token uses DEX candles. */
+async function historyMode(probe: TokenRepresentation | undefined): Promise<Mode> {
+  if (!probe || !hasCmcKey()) return "kline";
+  try {
+    await tokenHistory(probe.cryptoId);
+    return "ohlcv";
+  } catch (e) {
+    if (e instanceof CmcError && (e.kind === "forbidden" || e.kind === "missing_key")) return "kline";
+    throw e;
+  }
+}
+
+async function history(t: TokenRepresentation, mode: Mode) {
+  if (mode === "ohlcv") return tokenHistory(t.cryptoId);
+  const k = await klineHistory(t.contracts);
+  if (!k) throw new CmcError("not_found", "No DEX deployment to read candles from", KLINE);
+  return k;
+}
+
+async function gradeAsset(rwaId: number, symbol: string, name: string, tokens: TokenRepresentation[], maxTokens: number, mode: Mode): Promise<AssetLedger> {
+  const sessions = (await getDailyBars(symbol, "6mo")).filter((b) => Date.parse(b.at) > Date.now() - (DAYS + 5) * 86_400_000);
+  const top = tokens.filter((t) => t.price != null).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, maxTokens);
   const graded = await Promise.allSettled(
     top.map(async (t) => {
-      const h = await tokenHistory(t.cryptoId).catch(async (e: unknown) => {
-        if (e instanceof CmcError && (e.kind === "forbidden" || e.kind === "missing_key")) {
-          const k = await klineHistory(t.contracts);
-          if (k) return k;
-        }
-        throw e;
-      });
+      const h = await history(t, mode);
       const { windows, unit } = gradeWindows(h.bars, sessions);
-      return {
-        cryptoId: t.cryptoId,
-        symbol: t.symbol,
-        issuer: t.issuer?.name ?? null,
-        stats: summarize(windows, unit),
-        windows,
-        evidence: h.meta,
-      } satisfies TokenLedger;
+      return { cryptoId: t.cryptoId, symbol: t.symbol, issuer: t.issuer?.name ?? null, stats: summarize(windows, unit), windows, evidence: h.meta } satisfies TokenLedger;
     })
   );
   return {
-    rwaId: p.profile.rwaId,
-    symbol: p.profile.symbol,
-    name: p.profile.name,
+    rwaId,
+    symbol,
+    name,
     tokens: graded.flatMap((g) => (g.status === "fulfilled" && g.value.stats.windows > 0 ? [g.value] : [])),
     sessions: sessions.length,
   };
+}
+
+/** Reopen Ledger for one asset's most valuable priced tokens. */
+export async function getAssetLedger(rwaId: number, maxTokens = 4): Promise<AssetLedger> {
+  const p = await getPassport(rwaId, "usd");
+  const mode = await historyMode(p.tokens.find((t) => t.price != null));
+  return gradeAsset(p.profile.rwaId, p.profile.symbol, p.profile.name, p.tokens, maxTokens, mode);
 }
 
 export interface LedgerBasket {
@@ -121,12 +136,28 @@ export interface LedgerBasket {
   generatedAt: string;
 }
 
-/** The headline basket: top-ranked stock RWAs. */
-export async function getLedgerBasket(size = 6): Promise<LedgerBasket> {
+/**
+ * The headline basket: top-ranked stock RWAs, about 28 upstream calls cold
+ * (Workers allow 50 per request), then cached for 6 hours as one result.
+ */
+export const getLedgerBasket = unstable_cache(buildLedgerBasket, ["ledger-basket-v3"], { revalidate: 21_600 });
+
+async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
   const empty = { tokens: 0, weekendWindows: 0, weekendPremiumBps: null, weekendAbsErrorBps: null, beatCloseRate: null };
   if (!hasCmcKey()) return { live: false, assets: [], headline: empty, byIssuer: [], generatedAt: new Date().toISOString() };
   const list = await listRwas({ currency: "usd", assetType: "stock", limit: size });
-  const assets = (await Promise.allSettled(list.rows.map((r) => getAssetLedger(r.rwaId)))).flatMap((a) => (a.status === "fulfilled" ? [a.value] : []));
+  const byId = await tokensFor(list.rows.map((r) => r.rwaId));
+  const mode = await historyMode([...byId.values()].flatMap((a) => a.tokens).find((t) => t.price != null));
+  const assets = (
+    await Promise.allSettled(
+      list.rows.flatMap((r) => {
+        const a = byId.get(r.rwaId);
+        return a ? [gradeAsset(r.rwaId, a.symbol, a.name, a.tokens, 3, mode)] : [];
+      })
+    )
+  ).flatMap((a) => (a.status === "fulfilled" && a.value.tokens.length ? [a.value] : []));
+  // A rate-limited, half-built basket must not be cached for six hours: fail so the next visit retries.
+  if (assets.length < Math.ceil(list.rows.length / 2)) throw new CmcError("unavailable", `Only ${assets.length} of ${list.rows.length} assets graded`, KLINE);
 
   const tokens = assets.flatMap((a) => a.tokens);
   const weekend = tokens.flatMap((t) => t.windows).filter((w) => w.kind === "weekend");
