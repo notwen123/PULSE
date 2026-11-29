@@ -162,7 +162,7 @@ export interface CmcCryptoInfoItem {
   platform?: { name?: string; slug?: string; token_address?: string } | null;
   contract_address?: {
     contract_address: string;
-    platform?: { name?: string; coin?: { name?: string } };
+    platform?: { name?: string; coin?: { name?: string; slug?: string } };
   }[];
 }
 

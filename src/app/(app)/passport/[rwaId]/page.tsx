@@ -22,6 +22,7 @@ import { AboutAsset } from "@/components/rwa/about-asset";
 import { assetLogo } from "@/lib/asset-logos";
 import { SESSION_BOUND } from "@/lib/session";
 import { SessionClock } from "@/components/session-clock";
+import { AfterBellPanel } from "@/components/rwa/afterbell-panel";
 
 type Props = { params: Promise<{ rwaId: string }> };
 
@@ -183,6 +184,12 @@ export default async function PassportPage({ params }: Props) {
           </ul>
         )}
       </header>
+
+      {SESSION_BOUND.has(profile.assetType) && p.tokens.length > 0 && (
+        <Section n="00" eyebrow="AfterBell" title="Is this price real right now, and can you get out?">
+          <AfterBellPanel rwaId={profile.rwaId} tokens={p.tokens.map((t) => ({ cryptoId: t.cryptoId, symbol: t.symbol, issuer: t.issuer?.name ?? null }))} />
+        </Section>
+      )}
 
       <Section n="01" eyebrow="Identity" title="What exactly is this tokenized asset?">
         <div className="surface px-4 py-12 sm:px-10">

@@ -85,6 +85,8 @@ export interface TokenRepresentation {
   currency: string;
   issuer: { id: string; name: string } | null;
   chains: string[];
+  /** On-chain deployments from /v2/cryptocurrency/info: CMC platform slug + address. */
+  contracts: { platform: string; address: string }[];
   logo: string | null;
   priceReceipt: EvidenceReceipt | null;
 }

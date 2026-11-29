@@ -188,3 +188,15 @@ describe("search ranking (RWA ID resolution)", () => {
     expect(rankSearchResults(rows, "zzzz")).toEqual([]);
   });
 });
+
+describe("contractsFromCryptoInfo (live /v2/cryptocurrency/info capture)", async () => {
+  const { contractsFromCryptoInfo, cryptoInfoById } = await import("@/lib/api/normalizers");
+  const live = (await import("../evidence/live/crypto-info.json")).default as { response: { data: Parameters<typeof cryptoInfoById>[0] } };
+  const tslax = cryptoInfoById(live.response.data).get(37004);
+  it("lists every deployment once, keyed by CMC coin slug", () => {
+    const c = contractsFromCryptoInfo(tslax);
+    expect(c[0]).toEqual({ platform: "solana", address: "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB" });
+    expect(c.map((x) => x.platform)).toEqual(expect.arrayContaining(["arbitrum", "bnb"]));
+    expect(new Set(c.map((x) => `${x.platform}:${x.address.toLowerCase()}`)).size).toBe(c.length);
+  });
+});

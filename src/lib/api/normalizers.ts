@@ -133,6 +133,16 @@ export function chainsFromCryptoInfo(item: CmcCryptoInfoItem | undefined): strin
   return [...new Set(names)];
 }
 
+/** Each on-chain deployment of a token, keyed by CMC platform slug. */
+export function contractsFromCryptoInfo(item: CmcCryptoInfoItem | undefined): { platform: string; address: string }[] {
+  if (!item) return [];
+  const rows = [
+    ...(item.platform?.slug && item.platform.token_address ? [{ platform: item.platform.slug, address: item.platform.token_address }] : []),
+    ...(item.contract_address ?? []).flatMap((c) => (c.platform?.coin?.slug && c.contract_address ? [{ platform: c.platform.coin.slug, address: c.contract_address }] : [])),
+  ];
+  return [...new Map(rows.map((r) => [`${r.platform}:${r.address.toLowerCase()}`, r])).values()];
+}
+
 /** /v2/cryptocurrency/info keys data by id; values may be an object or a one-item array. */
 export function cryptoInfoById(data: CmcCryptoInfoData): Map<number, CmcCryptoInfoItem> {
   const out = new Map<number, CmcCryptoInfoItem>();
@@ -167,6 +177,7 @@ export function normalizeTokens(
         currency: cur,
         issuer: issuerId ? { id: issuerId, name: str(t.issuer_name) ?? issuerId } : null,
         chains: chainsFromCryptoInfo(info),
+        contracts: contractsFromCryptoInfo(info),
         logo: str(info?.logo),
         priceReceipt: makeReceipt(meta, {
           label: `${str(t.symbol) ?? "Token"} price`,
