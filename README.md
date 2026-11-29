@@ -15,13 +15,32 @@
 ![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-31%20passing-2e7d55)
-![CMC endpoints](https://img.shields.io/badge/CMC%20endpoints-10%2F10%20live-2e7d55)
+![Tests](https://img.shields.io/badge/tests-63%20passing-2e7d55)
+![CMC endpoints](https://img.shields.io/badge/CMC%20endpoints-12-2e7d55)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 [**Problem**](#-the-problem) · [**Solution**](#-the-solution) · [**Why it's different**](#-why-pulse-is-different) · [**Impact**](#-impact) · [**Architecture**](#-architecture) · [**Workflows**](#-workflows) · [**Proof**](#-proof-its-all-real) · [**Run it**](#-run-it-locally) · [**Whitepaper**](docs/whitepaper/pulse-whitepaper.pdf)
 
 </div>
+
+---
+
+## 🔔 New in Round 2: AfterBell
+
+PULSE entered Round 1 ([build #49280](https://dorahacks.io/build/49280)) as an identity-and-receipts layer. For Round 2 it answers the question that actually costs people money: **"I want to buy or sell $X of this tokenized stock *now*. Is the price real, and can I get out?"** Everything below was built after Round 1, on new CMC integrations.
+
+| New | What it does | CMC data |
+|---|---|---|
+| **Session clock** | Knows whether the US cash market (the "door") is open: regular, pre, after-hours, overnight, weekend, holiday | — |
+| **AfterBell pre-trade check** | One verdict for this token, this size, right now: `FAIR_NOW`, `WAIT_FOR_THE_BELL`, `SWITCH_WRAPPER`, `CANT_EXIT_AT_SIZE`, `NOT_WHAT_THE_NAME_SAYS`, `OFF_FAIR_NOW`, `NO_PRICE`, each with evidence rows and receipts | RWA quotes, `/v2/cryptocurrency/info` contracts, **new:** `/v1/dex/token/pools` (keyless) |
+| **Reopen Ledger** (`/ledger`) | Grades every closed-market token price of the last 90 days against where the share actually reopened, per token and per issuer, and headlines the median weekend premium | **New:** `/v2/cryptocurrency/ohlcv/historical` |
+| **Issuer door registry** | What you legally hold (SEC custodial vs synthetic), how you mint/redeem, minimums, who is excluded, for your region. Dated and sourced to issuer documents; unknowns stay "not stated" | — |
+| **Verifiable receipts** | `/api/evidence` serves the exact CMC response a receipt hashed, so anyone can recompute the SHA-256; receipt times now come from the response `Date` header, not the cache read | All |
+| **Weekly rhythm** (`/pulse`) | Weekend Tax board, Sunday Bell Call graded at Monday's open (streak = weeks called), and a net "patience saved" counter. No trade button, no points for trading | OHLCV history |
+| **MCP server** | `pre_trade_check`, `market_session`, `door_status`, `reopen_grade` for agents (`npm run mcp`) | via the API |
+| **CI** | Lint, 63 tests and build on every push; a weekly live check of every CMC endpoint when a `CMC_API_KEY` secret is set | All |
+
+**Outside CMC, said plainly:** CMC has no quote for the listed share, so the reference price and the reopen open come from Yahoo Finance's public chart API. They are labelled *Outside CMC* and never marked verified. See [COMPARISON.md](COMPARISON.md) for how this differs from other RWA entries, and [FEEDBACK.md §9](FEEDBACK.md#9-round-2-afterbell-29-nov-2026) for what the API made hard.
 
 ---
 

@@ -56,3 +56,25 @@ A clean identity model for tokenized assets. `rwa_id` (the asset) and `crypto_id
 2. A name/fuzzy search parameter on the RWA ID Map. Today a query like "US Treasury" requires paging the map client-side.
 3. Document the live `quotes[]` array, the token issuer fields and the `tradfi_markets` item shape in the reference examples.
 4. A machine-readable (OpenAPI) spec for the v5 RWA endpoints.
+
+## 9. Round 2 (AfterBell), 29 Nov 2026
+
+New integrations for Round 2: `/v2/cryptocurrency/ohlcv/historical` (Reopen Ledger) and the keyless DEX `/v1/dex/token/pools` (exit check). What we hit while building them:
+
+- **No listed-share quote in the RWA API.** `tradfi_markets[]` carries venue, ticker and `market_url` but no price, so checking a token against its underlying needs a source outside CMC. AfterBell uses Yahoo Finance and labels it "Outside CMC" everywhere. A `tradfi_markets[].price` with its own `last_updated` would remove that dependency.
+- **No per-token freshness in `quotes/latest`.** `tokens[]` has `price` but no `last_updated` (see `evidence/live/rwa-quotes-latest.json`), so a frozen token feed looks identical to a live one. A per-token timestamp is the single most useful field for off-hours checks.
+- **No unit or multiplier per token.** Some wrappers price as N shares, and dividend-reinvesting issuers drift via a multiplier. PULSE infers clean multiples from the price ratio; a documented `units_per_token` field would make that exact.
+- **Two OHLCV shapes in the docs.** The reference describes `/v2/cryptocurrency/ohlcv/historical` with `time_period`/`interval` and `data[id].quotes[]`, while another section describes `interval` values `15m`/`1h`/`1w` and a tuple response with `openTime`/`closeTime`. It was unclear which applies to which version.
+- **DEX pool liquidity is a string** (`liqUsd`), per CMC's own Academy example. PULSE parses it defensively.
+- **Network note.** On one major Indian ISP's resolver, `pro-api.coinmarketcap.com` resolved to an address that never answers, so local development could not reach the API at all. Worth knowing for developer onboarding in that region.
+
+Reproduce the two new calls (live capture pending; `npm run evidence` writes them to `evidence/live/`):
+
+```bash
+curl -G 'https://pro-api.coinmarketcap.com/v2/cryptocurrency/ohlcv/historical' \
+  --data-urlencode 'id=37004' --data-urlencode 'time_period=hourly' --data-urlencode 'interval=6h' \
+  --data-urlencode 'count=20' --data-urlencode 'convert=USD' -H "X-CMC_PRO_API_KEY: $CMC_API_KEY"
+
+curl -G 'https://pro-api.coinmarketcap.com/public-api/v1/dex/token/pools' \
+  --data-urlencode 'platform=solana' --data-urlencode 'address=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB'
+```
