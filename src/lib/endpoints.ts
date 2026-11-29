@@ -7,6 +7,7 @@ export const ENDPOINTS_USED = [
   { path: "/v5/real-world-assets/issuers/list", name: "Issuers List", use: "Issuers page, issuer index" },
   { path: "/v5/real-world-assets/issuers", name: "Issuer", use: "Token → issuer relationships, issuer page" },
   { path: "/v1/dex/token/pools", name: "DEX Token Pools", use: "AfterBell exit check: deepest pool liquidity per token deployment (keyless)" },
+  { path: "/v2/cryptocurrency/ohlcv/historical", name: "OHLCV Historical", use: "Reopen Ledger: 90 days of 6-hourly token closes per crypto_id" },
   { path: "/v2/cryptocurrency/info", name: "Cryptocurrency Metadata", use: "Chain/platform of each token representation (batched)" },
   { path: "/v1/global-metrics/quotes/latest", name: "Global Metrics", use: "Daily Pulse market cap, volume, BTC/ETH dominance" },
   { path: "/v3/fear-and-greed/latest", name: "Fear & Greed Latest", use: "Daily Pulse market mood" },

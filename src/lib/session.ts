@@ -70,6 +70,11 @@ export const isTradingDay = (day: string) => !isWeekend(day) && !HOLIDAYS.has(da
 const OPEN = 9 * 60 + 30;
 const closeOf = (day: string) => (EARLY_CLOSE.has(day) ? 13 * 60 : 16 * 60);
 
+/** Regular-session close instant for a trading day (16:00 ET, 13:00 on early-close days). */
+export const sessionCloseUtc = (day: string) => etToUtc(day, closeOf(day));
+/** ET calendar day of an instant. */
+export const etDay = (d: Date) => etParts(d).day;
+
 export function marketSession(now: Date = new Date()): MarketSession {
   const { day, minutes } = etParts(now);
   let state: SessionState;
