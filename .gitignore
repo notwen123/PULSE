@@ -9,3 +9,8 @@ next-env.d.ts
 npm-debug.log*
 .playwright-mcp
 .video
+
+# Cloudflare
+.open-next
+.wrangler
+.dev.vars*
