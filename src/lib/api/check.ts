@@ -1,6 +1,7 @@
 import "server-only";
 import { marketSession, type MarketSession } from "@/lib/session";
 import type { EvidenceReceipt } from "@/lib/types";
+import { access, doorFor, type Access, type Door, type Region } from "@/lib/doors";
 import { preTradeCheck, type CheckResult, type Side } from "@/lib/verdict";
 import { CmcError } from "./cmc";
 import { tokenDepth } from "./dex";
@@ -14,12 +15,14 @@ export interface PreTradeAnswer {
   sizeUsd: number;
   session: MarketSession;
   verdict: CheckResult;
+  /** Issuer door (mint/redeem, legal form), sourced and dated. Null when the issuer isn't in the registry. */
+  door: (Omit<Door, "match"> & { access: Access | null }) | null;
   receipts: { tokenPrice: EvidenceReceipt | null; reference: EvidenceReceipt | null; depth: EvidenceReceipt | null };
   generatedAt: string;
 }
 
 /** AfterBell: one token, one size, right now. Token defaults to the deepest-priced representation. */
-export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side: Side; sizeUsd: number; now?: Date }): Promise<PreTradeAnswer> {
+export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side: Side; sizeUsd: number; region?: Region; now?: Date }): Promise<PreTradeAnswer> {
   const p = await getPassport(opts.rwaId, "usd");
   const priced = p.tokens.filter((t) => t.price != null);
   const token = opts.cryptoId
@@ -40,8 +43,13 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
   });
   if (depth?.liquidityUsd != null) verdict.rows.push({ label: "Deepest pool", value: `${depth.venue ?? "DEX"} on ${depth.platform} (${depth.pools} pools seen)` });
 
+  const d = doorFor(token.issuer?.name);
+  const door = d ? { ...d, match: undefined, access: opts.region ? access(d, opts.region) : null } : null;
+  if (door) verdict.rows.push({ label: "Issuer door", value: `${door.issuer}: ${door.sec}, ${door.shareholderRights ? "shareholder rights" : "no shareholder rights"}` });
+
   return {
     rwaId: p.profile.rwaId,
+    door,
     asset: `${p.profile.name} (${p.profile.symbol})`,
     token: { cryptoId: token.cryptoId, symbol: token.symbol, issuer: token.issuer?.name ?? null },
     side: opts.side,

@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { checkTrade } from "@/lib/api/check";
 import { badRequest, jsonError, parseRwaIds } from "@/lib/api/http";
+import { REGION_LABEL, type Region } from "@/lib/doors";
 
 /**
- * GET /api/check?rwa_id=14&side=buy&size=1000[&crypto_id=37004]
+ * GET /api/check?rwa_id=14&side=buy&size=1000[&crypto_id=37004][&region=SG]
  * AfterBell pre-trade check: verdict + the evidence rows and receipts behind it.
  */
 export async function GET(req: NextRequest) {
@@ -17,8 +18,10 @@ export async function GET(req: NextRequest) {
   const rawCrypto = sp.get("crypto_id");
   const cryptoId = rawCrypto ? Number(rawCrypto) : undefined;
   if (rawCrypto && !Number.isInteger(cryptoId)) return badRequest("crypto_id must be an integer");
+  const region = sp.get("region")?.toUpperCase();
+  if (region && !(region in REGION_LABEL)) return badRequest(`region must be one of ${Object.keys(REGION_LABEL).join(", ")}`);
   try {
-    return NextResponse.json(await checkTrade({ rwaId: ids[0], cryptoId, side, sizeUsd: size }));
+    return NextResponse.json(await checkTrade({ rwaId: ids[0], cryptoId, side, sizeUsd: size, region: region as Region | undefined }));
   } catch (err) {
     return jsonError(err);
   }

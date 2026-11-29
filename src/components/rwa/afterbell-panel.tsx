@@ -6,7 +6,9 @@ import { TruthReceipt } from "@/components/receipt/truth-receipt";
 import type { PreTradeAnswer } from "@/lib/api/check";
 import { formatMoney } from "@/lib/format";
 import type { VerdictCode } from "@/lib/verdict";
+import { DOORS_AS_OF, REGION_LABEL, type Access, type Region } from "@/lib/doors";
 import { cn } from "@/lib/utils";
+import { saveRegion, useRegion } from "@/lib/local";
 
 const TONE: Record<VerdictCode, string> = {
   FAIR_NOW: "border-pulse/40 bg-pulse-soft text-pulse",
@@ -20,11 +22,21 @@ const TONE: Record<VerdictCode, string> = {
 
 type Token = { cryptoId: number; symbol: string | null; issuer: string | null };
 
+const ACCESS: Record<Access, [string, string]> = {
+  open: ["You can use this door", "text-pulse"],
+  professional: ["Professional / qualified investors only", "text-warn"],
+  excluded: ["Not offered where you are", "text-destructive"],
+  unknown: ["Issuer docs don't say for your region", "text-muted-foreground"],
+};
+
+
 /** "I want to buy or sell $X of token T now. Should I?" Calls /api/check. */
 export function AfterBellPanel({ rwaId, tokens }: { rwaId: number; tokens: Token[] }) {
   const [cryptoId, setCryptoId] = useState<number | "">("");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [size, setSize] = useState("1000");
+  const stored = useRegion();
+  const region: Region = stored in REGION_LABEL ? (stored as Region) : "OTHER";
   const [res, setRes] = useState<{ ok: true; a: PreTradeAnswer } | { ok: false; error: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -34,7 +46,7 @@ export function AfterBellPanel({ rwaId, tokens }: { rwaId: number; tokens: Token
     const ctrl = new AbortController();
     const t = setTimeout(() => {
       setLoading(true);
-      const q = new URLSearchParams({ rwa_id: String(rwaId), side, size: String(amount), ...(cryptoId ? { crypto_id: String(cryptoId) } : {}) });
+      const q = new URLSearchParams({ rwa_id: String(rwaId), side, size: String(amount), region, ...(cryptoId ? { crypto_id: String(cryptoId) } : {}) });
       fetch(`/api/check?${q}`, { signal: ctrl.signal })
         .then(async (r) => {
           const b = await r.json();
@@ -47,7 +59,7 @@ export function AfterBellPanel({ rwaId, tokens }: { rwaId: number; tokens: Token
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [rwaId, cryptoId, side, size]);
+  }, [rwaId, cryptoId, side, size, region]);
 
   const a = res?.ok ? res.a : null;
   return (
@@ -79,6 +91,20 @@ export function AfterBellPanel({ rwaId, tokens }: { rwaId: number; tokens: Token
           <span className="eyebrow">Size (USD)</span>
           <input inputMode="decimal" value={size} onChange={(e) => setSize(e.target.value.replace(/[^\d.]/g, ""))} className="h-9 w-32 rounded-lg border bg-background px-2 font-mono" />
         </label>
+        <label className="flex flex-col gap-1">
+          <span className="eyebrow">You are in</span>
+          <select
+            value={region}
+            onChange={(e) => saveRegion(e.target.value)}
+            className="h-9 rounded-lg border bg-background px-2"
+          >
+            {(Object.keys(REGION_LABEL) as Region[]).map((r) => (
+              <option key={r} value={r}>
+                {REGION_LABEL[r]}
+              </option>
+            ))}
+          </select>
+        </label>
         {loading && <Loader2 className="mb-2 size-4 animate-spin text-muted-foreground" aria-label="Checking" />}
       </div>
 
@@ -102,6 +128,37 @@ export function AfterBellPanel({ rwaId, tokens }: { rwaId: number; tokens: Token
             {a.receipts.reference && <TruthReceipt receipt={a.receipts.reference} display={formatMoney(Number(a.receipts.reference.value))}><span>Share price receipt</span></TruthReceipt>}
             {a.receipts.depth && <TruthReceipt receipt={a.receipts.depth} display={formatMoney(Number(a.receipts.depth.value))}><span>Pool depth receipt</span></TruthReceipt>}
           </div>
+          {a.door ? (
+            <div className="flex flex-col gap-2 rounded-xl border p-4 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">The door · {a.door.issuer}</span>
+                <span className="rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase">SEC: {a.door.sec}</span>
+                {a.door.access && <span className={cn("text-xs font-medium", ACCESS[a.door.access][1])}>{ACCESS[a.door.access][0]}</span>}
+              </div>
+              <dl className="grid grid-cols-[9rem_1fr] gap-y-1.5 text-[13px]">
+                <dt className="text-muted-foreground">You hold</dt>
+                <dd>{a.door.holds}</dd>
+                <dt className="text-muted-foreground">Redeem into</dt>
+                <dd>{a.door.redeemInto}</dd>
+                <dt className="text-muted-foreground">Minimum</dt>
+                <dd>{a.door.minimumUsd != null ? formatMoney(a.door.minimumUsd) : "Not stated"}</dd>
+                <dt className="text-muted-foreground">Door hours</dt>
+                <dd>{a.door.hours ?? "Not stated in issuer docs"}</dd>
+                <dt className="text-muted-foreground">Dividends</dt>
+                <dd>{a.door.dividends}</dd>
+              </dl>
+              <p className="text-xs text-muted-foreground">
+                From the issuer&apos;s own documents, checked {DOORS_AS_OF}:{" "}
+                {a.door.sources.map((s, i) => (
+                  <a key={s} href={s} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    [{i + 1}]
+                  </a>
+                ))}
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">This issuer isn&apos;t in the door registry yet, so who can mint or redeem is unknown.</p>
+          )}
           <p className="text-xs text-muted-foreground">A price check on CMC data, not investment advice. AfterBell never places trades.</p>
         </div>
       )}

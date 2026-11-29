@@ -19,7 +19,7 @@ export interface Progress {
   verified: number;
 }
 
-const KEYS = { saved: "pulse:saved", recent: "pulse:recent", progress: "pulse:progress" } as const;
+const KEYS = { saved: "pulse:saved", recent: "pulse:recent", progress: "pulse:progress", region: "pulse:region" } as const;
 const EVENT = "pulse:storage";
 
 function read<T>(key: string, fallback: T): T {
@@ -72,6 +72,10 @@ const NO_PROGRESS: Progress = { xp: 0, streak: 0, lastDay: null, verified: 0 };
 export const useSaved = () => useSyncExternalStore(subscribe, () => snapshot(KEYS.saved, EMPTY), () => EMPTY);
 export const useRecent = () => useSyncExternalStore(subscribe, () => snapshot(KEYS.recent, EMPTY), () => EMPTY);
 export const useProgress = () => useSyncExternalStore(subscribe, () => snapshot(KEYS.progress, NO_PROGRESS), () => NO_PROGRESS);
+
+/** The viewer's region for the door check (a REGION_LABEL key). */
+export const useRegion = () => useSyncExternalStore(subscribe, () => snapshot<string>(KEYS.region, "OTHER"), () => "OTHER");
+export const saveRegion = (region: string) => write(KEYS.region, region);
 
 export function toggleSaved(asset: SavedAsset) {
   const saved = read<SavedAsset[]>(KEYS.saved, []);
