@@ -20,6 +20,8 @@ import { RecordView } from "@/components/rwa/record-view";
 import { ExplainPanel } from "@/components/rwa/explain-panel";
 import { AboutAsset } from "@/components/rwa/about-asset";
 import { assetLogo } from "@/lib/asset-logos";
+import { SESSION_BOUND } from "@/lib/session";
+import { SessionClock } from "@/components/session-clock";
 
 type Props = { params: Promise<{ rwaId: string }> };
 
@@ -101,6 +103,12 @@ export default async function PassportPage({ params }: Props) {
           <span className="text-foreground">{profile.symbol}</span>
           <span className="mx-2 h-3 w-px bg-border" />
           <DataModeBadge mode={p.mode} />
+          {SESSION_BOUND.has(profile.assetType) && (
+            <>
+              <span className="mx-2 h-3 w-px bg-border" />
+              <SessionClock />
+            </>
+          )}
         </div>
 
         <div className="reveal grid gap-8 border-b pb-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
