@@ -10,12 +10,14 @@
     "start": "next start",
     "lint": "eslint . && tsc --noEmit",
     "test": "vitest run",
-    "evidence": "node scripts/capture-evidence.mjs"
+    "evidence": "node scripts/capture-evidence.mjs",
+    "mcp": "node mcp/server.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "clsx": "^2.1.1",
     "lucide-react": "^1.48.0",
     "motion": "^13.4.6",
@@ -26,7 +28,8 @@
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
