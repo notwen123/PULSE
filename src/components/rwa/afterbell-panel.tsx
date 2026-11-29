@@ -8,7 +8,7 @@ import { formatMoney } from "@/lib/format";
 import type { VerdictCode } from "@/lib/verdict";
 import { DOORS_AS_OF, REGION_LABEL, type Access, type Region } from "@/lib/doors";
 import { cn } from "@/lib/utils";
-import { saveRegion, useRegion } from "@/lib/local";
+import { recordWait, saveRegion, useRegion, useWaits } from "@/lib/local";
 
 const TONE: Record<VerdictCode, string> = {
   FAIR_NOW: "border-pulse/40 bg-pulse-soft text-pulse",
@@ -36,6 +36,7 @@ export function AfterBellPanel({ rwaId, tokens }: { rwaId: number; tokens: Token
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [size, setSize] = useState("1000");
   const stored = useRegion();
+  const waits = useWaits();
   const region: Region = stored in REGION_LABEL ? (stored as Region) : "OTHER";
   const [res, setRes] = useState<{ ok: true; a: PreTradeAnswer } | { ok: false; error: string } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -114,6 +115,30 @@ export function AfterBellPanel({ rwaId, tokens }: { rwaId: number; tokens: Token
           <div className={cn("flex flex-col gap-1 rounded-xl border px-4 py-3", TONE[a.verdict.code])}>
             <span className="text-lg font-semibold tracking-tight">{a.verdict.label}</span>
             <span className="text-sm">{a.verdict.reason}</span>
+            {a.verdict.code === "WAIT_FOR_THE_BELL" && a.side === "buy" && a.shareSymbol && a.receipts.tokenPrice?.value != null && (
+              waits.some((w) => w.rwaId === a.rwaId && w.reopenAt === a.session.nextOpen) ? (
+                <span className="mt-1 text-xs">Tracking this wait. Pulse grades it at the reopen.</span>
+              ) : (
+                <button
+                  type="button"
+                  className="mt-1 self-start text-xs font-medium underline underline-offset-4"
+                  onClick={() =>
+                    recordWait({
+                      rwaId: a.rwaId,
+                      token: a.token.symbol ?? String(a.token.cryptoId),
+                      shareSymbol: a.shareSymbol!,
+                      price: Number(a.receipts.tokenPrice!.value),
+                      unit: a.verdict.unit,
+                      sizeUsd: a.sizeUsd,
+                      reopenAt: a.session.nextOpen,
+                      at: a.generatedAt,
+                    })
+                  }
+                >
+                  I&apos;ll wait: grade it at the reopen
+                </button>
+              )
+            )}
           </div>
           <dl className="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
             {a.verdict.rows.map((r) => (

@@ -5,6 +5,7 @@
  * streak. No account needed. Every access is guarded: storage may be blocked.
  */
 import { useSyncExternalStore } from "react";
+import type { BellPick, Wait } from "./weekly";
 
 export interface SavedAsset {
   rwaId: number;
@@ -19,7 +20,7 @@ export interface Progress {
   verified: number;
 }
 
-const KEYS = { saved: "pulse:saved", recent: "pulse:recent", progress: "pulse:progress", region: "pulse:region" } as const;
+const KEYS = { saved: "pulse:saved", recent: "pulse:recent", progress: "pulse:progress", region: "pulse:region", bell: "pulse:bell", waits: "pulse:waits" } as const;
 const EVENT = "pulse:storage";
 
 function read<T>(key: string, fallback: T): T {
@@ -76,6 +77,16 @@ export const useProgress = () => useSyncExternalStore(subscribe, () => snapshot(
 /** The viewer's region for the door check (a REGION_LABEL key). */
 export const useRegion = () => useSyncExternalStore(subscribe, () => snapshot<string>(KEYS.region, "OTHER"), () => "OTHER");
 export const saveRegion = (region: string) => write(KEYS.region, region);
+
+type BellCalls = Record<string, BellPick[]>;
+const NO_CALLS: BellCalls = {};
+const NO_WAITS: Wait[] = [];
+/** Bell Calls keyed by the session-open date they forecast. */
+export const useBellCalls = () => useSyncExternalStore(subscribe, () => snapshot(KEYS.bell, NO_CALLS), () => NO_CALLS);
+export const saveBellCalls = (week: string, picks: BellPick[]) => write(KEYS.bell, { ...read<BellCalls>(KEYS.bell, {}), [week]: picks });
+/** Orders the viewer chose to hold off on after a WAIT_FOR_THE_BELL verdict. */
+export const useWaits = () => useSyncExternalStore(subscribe, () => snapshot(KEYS.waits, NO_WAITS), () => NO_WAITS);
+export const recordWait = (w: Wait) => write(KEYS.waits, [w, ...read<Wait[]>(KEYS.waits, [])].slice(0, 50));
 
 export function toggleSaved(asset: SavedAsset) {
   const saved = read<SavedAsset[]>(KEYS.saved, []);

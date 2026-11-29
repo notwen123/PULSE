@@ -8,9 +8,12 @@ import { TruthReceipt } from "@/components/receipt/truth-receipt";
 import { SavedSnapshots } from "@/components/rwa/saved-snapshots";
 import { ExplorerProgress } from "@/components/pulse/explorer-progress";
 import { Greeting } from "@/components/pulse/greeting";
+import { BellCall } from "@/components/pulse/bell-call";
+import { PatienceSaved } from "@/components/pulse/patience-saved";
+import { WeekendTax } from "@/components/pulse/weekend-tax";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Daily Pulse" };
+export const metadata: Metadata = { title: "Pulse" };
 
 /** A thin 0–100 scale with a single ink marker. */
 function Scale({ value, left, right }: { value: number; left: string; right: string }) {
@@ -144,9 +147,19 @@ export default async function PulsePage() {
         <h1 className="display text-4xl leading-[1.05] sm:text-6xl">
           <Greeting />.
         </h1>
-        <p className="max-w-lg text-[15px] text-muted-foreground">Sentiment, regime, the wider market — then the real-world assets you follow. About a minute.</p>
+        <p className="max-w-lg text-[15px] text-muted-foreground">
+          The tokenized-stock week: what last weekend cost buyers, your call for Monday&apos;s open, and what waiting saved you. Then the wider market.
+        </p>
         <ExplorerProgress />
       </header>
+
+      <section className="flex flex-col gap-6">
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl border bg-paper" />}>
+          <WeekendTax />
+        </Suspense>
+        <BellCall />
+        <PatienceSaved />
+      </section>
 
       <Suspense fallback={<MarketSkeleton />}>
         <PulseMarket currency={currency} />

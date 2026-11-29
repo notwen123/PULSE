@@ -10,6 +10,8 @@ import { getPassport } from "./rwa";
 export interface PreTradeAnswer {
   rwaId: number;
   asset: string;
+  /** Listed-share ticker used as the reference, when there was one. */
+  shareSymbol: string | null;
   token: { cryptoId: number; symbol: string | null; issuer: string | null };
   side: Side;
   sizeUsd: number;
@@ -51,6 +53,7 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     rwaId: p.profile.rwaId,
     door,
     asset: `${p.profile.name} (${p.profile.symbol})`,
+    shareSymbol: p.reference?.symbol ?? null,
     token: { cryptoId: token.cryptoId, symbol: token.symbol, issuer: token.issuer?.name ?? null },
     side: opts.side,
     sizeUsd: opts.sizeUsd,

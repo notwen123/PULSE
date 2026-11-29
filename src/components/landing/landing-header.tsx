@@ -6,7 +6,7 @@ import { HeaderShell } from "@/components/layout/site-nav";
 
 const LINKS = [
   ["/passport", "Explore"],
-  ["/pulse", "Daily Pulse"],
+  ["/pulse", "Pulse"],
   ["/saved", "Saved"],
   ["/developers", "Developer"],
 ] as const;

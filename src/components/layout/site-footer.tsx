@@ -15,7 +15,7 @@ export function SiteFooter() {
         </div>
         <nav className="grid grid-cols-2 gap-2 text-sm text-muted-foreground" aria-label="Footer">
           <Link href="/passport" className="hover:text-foreground">Explore</Link>
-          <Link href="/pulse" className="hover:text-foreground">Daily Pulse</Link>
+          <Link href="/pulse" className="hover:text-foreground">Pulse</Link>
           <Link href="/assets" className="hover:text-foreground">All RWAs</Link>
           <Link href="/saved" className="hover:text-foreground">Saved</Link>
           <Link href="/issuers" className="hover:text-foreground">Issuers</Link>
