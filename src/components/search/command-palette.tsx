@@ -102,6 +102,8 @@ export function CommandPalette({ compact = false }: { compact?: boolean }) {
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
+                setError(null);
+                setActive(0);
                 if (!e.target.value.trim()) setRows(null);
               }}
               onKeyDown={(e) => {

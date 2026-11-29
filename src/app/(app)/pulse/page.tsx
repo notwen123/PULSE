@@ -125,7 +125,7 @@ async function PulseMarket({ currency }: { currency: string }) {
             )}
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Global metrics need a CMC API key (/v1/global-metrics/quotes/latest).</p>
+          <p className="text-sm text-muted-foreground">Global metrics are unavailable right now (/v1/global-metrics/quotes/latest).</p>
         )}
       </section>
 

@@ -14,7 +14,7 @@ const STATUS: Record<string, number> = {
   malformed: 502,
 };
 
-/** Structured JSON error. Never includes secrets or upstream bodies. */
+/** Structured JSON error. Never includes secrets; `message` is CMC's own status.error_message. */
 export function jsonError(err: unknown) {
   const { title, detail, kind } = describeCmcError(err);
   const endpoint = err instanceof CmcError ? err.endpoint : undefined;
@@ -24,7 +24,8 @@ export function jsonError(err: unknown) {
 
 export function parseRwaIds(raw: string | null, max = 50): number[] | null {
   if (!raw || !/^\d+(,\d+)*$/.test(raw)) return null;
-  const ids = [...new Set(raw.split(",").map(Number))].filter((n) => n > 0);
+  // Sorted so `2,1` and `1,2` share one cache entry instead of costing credits twice.
+  const ids = [...new Set(raw.split(",").map(Number))].filter((n) => n > 0).sort((a, b) => a - b);
   return ids.length && ids.length <= max ? ids : null;
 }
 

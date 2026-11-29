@@ -138,12 +138,15 @@ export async function cmcGet<T>(
     }
 
     const status = body.status ?? {};
+    // A Next data-cache hit replays the stored response, Date header included,
+    // so this is when CMC actually answered, not when the cache was read.
+    const served = Date.parse(res.headers.get("date") ?? "");
     return {
       data: body.data,
       meta: {
         endpoint,
         params: clean,
-        retrievedAt: new Date().toISOString(),
+        retrievedAt: new Date(Number.isFinite(served) ? served : Date.now()).toISOString(),
         sourceTimestamp: status.timestamp ?? undefined,
         creditCount: typeof status.credit_count === "number" ? status.credit_count : undefined,
         elapsedMs: typeof status.elapsed === "number" ? status.elapsed : undefined,

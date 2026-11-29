@@ -170,7 +170,8 @@ export async function getPassport(rwaId: number, currency: string): Promise<Pass
     fetchQuotes([rwaId], currency).catch((e: unknown) => e as Error),
   ]);
 
-  const infoItem = info.data.rwa_assets.find((a) => a.rwa_id === rwaId) ?? info.data.rwa_assets[0];
+  const infoIndex = info.data.rwa_assets.findIndex((a) => a.rwa_id === rwaId);
+  const infoItem = info.data.rwa_assets[infoIndex];
   if (!infoItem) throw new CmcError("not_found", "CMC returned no metadata for this rwa_id", RWA.info);
 
   const warnings: string[] = [];
@@ -178,7 +179,7 @@ export async function getPassport(rwaId: number, currency: string): Promise<Pass
   const profile = normalizeProfile(infoItem);
   const identityReceipt = makeReceipt(info.meta, {
     label: "RWA ID",
-    field: "data.rwa_assets[0].rwa_id",
+    field: `data.rwa_assets[${infoIndex}].rwa_id`,
     value: infoItem.rwa_id,
     rwaId,
     identifier: { type: "rwa_id", value: String(rwaId) },

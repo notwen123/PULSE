@@ -13,6 +13,9 @@ const title = "PULSE — The Verification Layer for Tokenized Markets";
 const description = "Understand tokenized real-world assets with CMC-sourced market data and evidence receipts.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://pulse-cmc.vercel.app"
+  ),
   title: { default: title, template: "%s · PULSE" },
   description,
   openGraph: { title, description, type: "website", siteName: "PULSE" },
