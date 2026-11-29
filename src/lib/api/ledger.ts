@@ -20,7 +20,7 @@ async function klineHistory(contracts: { platform: string; address: string }[]):
   const order = ["solana", "ethereum", "bnb", "base", "arbitrum"];
   const c = [...contracts].filter((x) => DEX_PLATFORM[x.platform]).sort((a, b) => order.indexOf(a.platform) - order.indexOf(b.platform))[0];
   if (!c) return null;
-  const r = await cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "4h" }, { revalidate: 21_600, keyless: true });
+  const r = await cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "4h" }, { revalidate: 0, keyless: true });
   return { bars: barsFromKline(r.data, 4 * 3_600_000), meta: r.meta };
 }
 const DAYS = 90;
@@ -40,7 +40,7 @@ async function tokenHistory(cryptoId: number): Promise<{ bars: Bar[]; meta: Resp
   const r = await cmcGet<CmcOhlcvData>(
     OHLCV,
     { id: String(cryptoId), time_period: "hourly", interval: "6h", time_start: start.toISOString(), time_end: end.toISOString(), convert: "USD" },
-    { revalidate: 21_600 }
+    { revalidate: 0 }
   );
   const d = r.data as Record<string, unknown>;
   const node = (Array.isArray(d.quotes) ? d : (d[String(cryptoId)] ?? Object.values(d)[0])) as { quotes?: CmcOhlcvQuote[] } | { quotes?: CmcOhlcvQuote[] }[];
@@ -94,7 +94,7 @@ async function history(t: TokenRepresentation, mode: Mode) {
 }
 
 async function gradeAsset(rwaId: number, symbol: string, name: string, tokens: TokenRepresentation[], maxTokens: number, mode: Mode): Promise<AssetLedger> {
-  const sessions = (await getDailyBars(symbol, "6mo")).filter((b) => Date.parse(b.at) > Date.now() - (DAYS + 5) * 86_400_000);
+  const sessions = (await getDailyBars(symbol, "6mo", 0)).filter((b) => Date.parse(b.at) > Date.now() - (DAYS + 5) * 86_400_000);
   const top = tokens.filter((t) => t.price != null).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, maxTokens);
   const graded = await Promise.allSettled(
     top.map(async (t) => {
@@ -112,8 +112,15 @@ async function gradeAsset(rwaId: number, symbol: string, name: string, tokens: T
   };
 }
 
-/** Reopen Ledger for one asset's most valuable priced tokens. */
-export async function getAssetLedger(rwaId: number, maxTokens = 4): Promise<AssetLedger> {
+/**
+ * Reopen Ledger for one asset's most valuable priced tokens, cached a day.
+ * History calls skip the per-fetch data cache: on Workers' free plan every
+ * cache read/write is a subrequest too (50 per invocation), so the graded
+ * result is the only thing cached.
+ */
+export const getAssetLedger = unstable_cache(buildAssetLedger, ["asset-ledger-v1"], { revalidate: 86_400 });
+
+async function buildAssetLedger(rwaId: number, maxTokens = 4): Promise<AssetLedger> {
   const p = await getPassport(rwaId, "usd");
   const mode = await historyMode(p.tokens.find((t) => t.price != null));
   return gradeAsset(p.profile.rwaId, p.profile.symbol, p.profile.name, p.tokens, maxTokens, mode);
@@ -141,7 +148,7 @@ export interface LedgerBasket {
  * (Workers allow 50 per request), then cached for a day as one result:
  * weekends only change weekly, and DEX candles cost 5 credits a call.
  */
-export const getLedgerBasket = unstable_cache(buildLedgerBasket, ["ledger-basket-v4"], { revalidate: 86_400 });
+export const getLedgerBasket = unstable_cache(buildLedgerBasket, ["ledger-basket-v5"], { revalidate: 86_400 });
 
 async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
   const empty = { tokens: 0, weekendWindows: 0, weekendPremiumBps: null, weekendAbsErrorBps: null, beatCloseRate: null };

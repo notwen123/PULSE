@@ -116,8 +116,8 @@ export async function getHourlyBars(symbol: string): Promise<{ at: string; close
 }
 
 /** Daily session bars (open/close) for grading off-hours token prices against the reopen. */
-export async function getDailyBars(symbol: string, range = "6mo"): Promise<DailyBar[]> {
-  const c = await chart(symbol.toUpperCase(), { interval: "1d", range }, 3600);
+export async function getDailyBars(symbol: string, range = "6mo", revalidate = 3600): Promise<DailyBar[]> {
+  const c = await chart(symbol.toUpperCase(), { interval: "1d", range }, revalidate);
   if (!c) return [];
   const ts = c.r.timestamp ?? [];
   const q = c.r.indicators?.quote?.[0] ?? {};

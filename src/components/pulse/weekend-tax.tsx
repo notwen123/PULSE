@@ -1,39 +1,48 @@
+"use client";
+
 import Link from "next/link";
-import { getLedgerBasket } from "@/lib/api/ledger";
+import type { LedgerBasket } from "@/lib/api/ledger";
+import { formatEt } from "@/lib/format";
+import { useJson } from "@/lib/use-json";
 
-/** "Weekend Tax": the three tokens furthest from the Monday reopen last weekend. Server component. */
-export async function WeekendTax() {
-  const basket = await getLedgerBasket().catch(() => null);
-  if (!basket?.live) return <p className="surface p-6 text-sm text-muted-foreground">The Weekend Tax needs live CMC history (CMC_API_KEY).</p>;
+/** "Weekend Tax": the three tokens furthest from the Monday reopen last weekend. */
+export function WeekendTax() {
+  const basket = useJson<LedgerBasket>("/api/ledger");
+  if (basket === null) return <div className="h-56 animate-pulse rounded-[var(--radius-panel)] border bg-paper" aria-busy />;
+  if (!basket || !basket.live) return <p className="rounded-[var(--radius-panel)] border bg-paper p-6 text-sm text-muted-foreground">Last weekend&apos;s grades aren&apos;t available right now. Try again in a minute.</p>;
 
-  const latest = basket.assets
-    .flatMap((a) => a.tokens.map((t) => ({ a, t, w: t.windows.filter((w) => w.kind === "weekend").at(-1) })))
-    .filter((x) => x.w);
+  const latest = basket.assets.flatMap((a) => a.tokens.map((t) => ({ a, t, w: t.windows.filter((w) => w.kind === "weekend").at(-1) }))).filter((x) => x.w);
   const week = latest.map((x) => x.w!.reopenAt).sort().at(-1);
   const top = latest
     .filter((x) => x.w!.reopenAt === week)
     .sort((x, y) => Math.abs(y.w!.medianPremiumBps) - Math.abs(x.w!.medianPremiumBps))
     .slice(0, 3);
-  if (!top.length) return <p className="surface p-6 text-sm text-muted-foreground">No graded weekend yet.</p>;
+  if (!top.length) return <p className="rounded-[var(--radius-panel)] border bg-paper p-6 text-sm text-muted-foreground">No weekend has been graded yet.</p>;
 
   return (
-    <div className="surface flex flex-col gap-4 p-6 sm:p-8">
-      <p className="text-lg font-semibold">Weekend Tax · reopen {week?.slice(0, 10)}</p>
-      <ol className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4 rounded-[var(--radius-panel)] border bg-paper p-6 sm:p-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="text-lg font-semibold">Weekend Tax</h3>
+        <p className="text-[13px] text-muted-foreground">Graded at the reopen, {week ? formatEt(week) : ""}</p>
+      </div>
+      <ol className="divide-y border-y">
         {top.map(({ a, t, w }) => (
-          <li key={t.cryptoId} className="flex items-baseline justify-between gap-4 border-b pb-2 text-sm last:border-b-0">
+          <li key={t.cryptoId} className="flex items-baseline justify-between gap-4 py-3 text-[15px]">
             <Link href={`/passport/${a.rwaId}`} className="font-medium hover:underline">
-              {t.symbol} <span className="text-muted-foreground">· {t.issuer ?? a.symbol}</span>
+              {t.symbol} <span className="font-normal text-muted-foreground">by {t.issuer ?? "unreported issuer"}</span>
             </Link>
-            <span className={`font-mono tabular ${w!.medianPremiumBps > 0 ? "text-down" : "text-up"}`}>
-              {w!.medianPremiumBps > 0 ? "+" : ""}
-              {w!.medianPremiumBps} bps vs reopen
+            <span className={`tabular ${w!.medianPremiumBps > 0 ? "text-down" : "text-foreground"}`}>
+              {w!.medianPremiumBps > 0 ? "▲ +" : "▼ "}
+              {(w!.medianPremiumBps / 100).toFixed(2)}% vs the open
             </span>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-muted-foreground">
-        Median weekend token price (CMC) vs the Monday open of the share (outside CMC). Positive = weekend buyers overpaid. <Link href="/ledger" className="underline">Full ledger</Link>
+      <p className="text-[13px] text-muted-foreground">
+        The median weekend token price (CMC) against the Monday open of the share (outside CMC). Above zero means weekend buyers overpaid.{" "}
+        <Link href="/ledger" className="font-medium text-action hover:underline">
+          Full ledger
+        </Link>
       </p>
     </div>
   );

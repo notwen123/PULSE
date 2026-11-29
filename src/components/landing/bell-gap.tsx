@@ -31,11 +31,19 @@ function scaleX(g: BellGap) {
 
 const path = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
 
-const STEPS = [
-  { at: 0, title: "Friday, 4:00 PM ET", body: "The closing bell rings. The share stops trading, so its last price freezes." },
-  { at: 0.32, title: "The weekend", body: "The tokens keep trading for sixty hours, with nothing live to check them against." },
-  { at: 0.7, title: "Monday, 9:30 AM ET", body: "The market reopens. Now we can see what the weekend price was really worth." },
-];
+const etDay = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long" });
+const etTime = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
+const when = (iso: string) => `${etDay.format(new Date(iso))}, ${etTime.format(new Date(iso))} ET`;
+
+/** Captions follow the real closure, whether it was a weekend or a holiday. */
+function steps(g: BellGap) {
+  const hours = Math.round((Date.parse(g.reopenAt) - Date.parse(g.closedAt)) / 3_600_000);
+  return [
+    { title: when(g.closedAt), body: "The closing bell rings. The share stops trading, so its last price freezes." },
+    { title: `${hours} hours closed`, body: "The tokens keep trading the whole time, with nothing live to check them against." },
+    { title: when(g.reopenAt), body: "The market reopens. Now we can see what the closed-market price was really worth." },
+  ];
+}
 
 function Readout({ progress, g }: { progress: MotionValue<number>; g: BellGap }) {
   const [phase, setPhase] = useState(0);
@@ -45,19 +53,17 @@ function Readout({ progress, g }: { progress: MotionValue<number>; g: BellGap })
     <div className="flex flex-col gap-1" aria-live="polite">
       {phase < 2 ? (
         <>
-          <p className="text-sm text-night-muted">{phase === 0 ? "Friday close" : "Most apps still show"}</p>
+          <p className="text-sm text-night-muted">{phase === 0 ? "Last close" : "Most apps still show"}</p>
           <p className="font-sans text-3xl font-semibold tabular">{formatMoney(g.lastClose)}</p>
         </>
       ) : (
         <>
-          <p className="text-sm text-night-muted">Weekend {g.token.symbol} vs the Monday open</p>
+          <p className="text-sm text-night-muted">Closed-market {g.token.symbol} vs the reopen</p>
           <p className={cn("font-sans text-3xl font-semibold tabular", Math.abs(bps) > 100 ? "text-brass" : "text-night-text")}>
             {bps > 0 ? "+" : ""}
             {(bps / 100).toFixed(2)}%
           </p>
-          <p className="text-sm text-night-muted">
-            Friday&apos;s close missed by {(Math.abs(g.lastCloseErrorBps) / 100).toFixed(2)}%.
-          </p>
+          <p className="text-sm text-night-muted">The last close missed by {(Math.abs(g.lastCloseErrorBps) / 100).toFixed(2)}%.</p>
         </>
       )}
     </div>
@@ -108,11 +114,11 @@ export function BellGapChart({ g }: { g: BellGap }) {
   const [step, setStep] = useState(reduced ? 2 : 0);
   useMotionValueEvent(p, "change", (v) => setStep(v >= 0.7 ? 2 : v >= 0.32 ? 1 : 0));
 
+  const short = (iso: string) => etDay.format(new Date(iso)).slice(0, 3);
   const ticks: [string, string][] = [
-    [g.from, "Fri open"],
-    [g.closedAt, "Fri close"],
-    [new Date((Date.parse(g.closedAt) + Date.parse(g.reopenAt)) / 2).toISOString(), "Weekend"],
-    [g.reopenAt, "Mon open"],
+    [g.from, `${short(g.from)} open`],
+    [g.closedAt, `${short(g.closedAt)} close`],
+    [g.reopenAt, `${short(g.reopenAt)} open`],
   ];
 
   return (
@@ -120,7 +126,7 @@ export function BellGapChart({ g }: { g: BellGap }) {
       <div className={cn("flex flex-col justify-center gap-8 py-16", !reduced && "sticky top-0 min-h-screen")}>
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
           <ol className="flex flex-col gap-6">
-            {STEPS.map((s, i) => (
+            {steps(g).map((s, i) => (
               <li key={s.title} className={cn("transition-opacity duration-500", i === step ? "opacity-100" : "opacity-35")} aria-current={i === step ? "step" : undefined}>
                 <p className="font-sans text-sm font-semibold text-brass">{s.title}</p>
                 <p className="mt-1 max-w-xs text-[15px] leading-relaxed text-night-text">{s.body}</p>
@@ -137,8 +143,8 @@ export function BellGapChart({ g }: { g: BellGap }) {
               <rect x={xClose} y={PAD.t - 8} width={xOpen - xClose} height={H - PAD.t - PAD.b + 8} fill="var(--night-raised)" />
               {ticks.map(([t, label]) => (
                 <g key={label}>
-                  <line x1={x(t)} x2={x(t)} y1={PAD.t - 8} y2={H - PAD.b} stroke="var(--night-line)" strokeDasharray={label === "Weekend" ? "none" : "2 4"} opacity={label === "Weekend" ? 0 : 1} />
-                  <text x={x(t)} y={H - 14} textAnchor="middle" className="fill-[var(--night-muted)] text-[13px]">
+                  <line x1={x(t)} x2={x(t)} y1={PAD.t - 8} y2={H - PAD.b} stroke="var(--night-line)" strokeDasharray="2 4" />
+                  <text x={x(t)} y={H - 14} textAnchor={t === g.from ? "start" : "middle"} className="fill-[var(--night-muted)] text-[13px]">
                     {label}
                   </text>
                 </g>
@@ -147,7 +153,7 @@ export function BellGapChart({ g }: { g: BellGap }) {
               {/* Friday close carried across the weekend: what a stale screen shows */}
               <motion.line x1={xClose} x2={xOpen} y1={yClose} y2={yClose} stroke="var(--night-muted)" strokeDasharray="5 6" strokeWidth={1.5} style={{ opacity: frozen }} />
               <motion.text x={xOpen - 6} y={yClose - 8} textAnchor="end" className="fill-[var(--night-muted)] text-[13px]" style={{ opacity: frozen }}>
-                Friday close {formatMoney(g.lastClose)}
+                Last close {formatMoney(g.lastClose)}
               </motion.text>
 
               {/* Gap band between the weekend token and the reopen */}

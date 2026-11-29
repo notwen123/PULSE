@@ -1,16 +1,13 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { getBellGap } from "@/lib/api/bell-gap";
 import { checkTrade, type PreTradeAnswer } from "@/lib/api/check";
-import { getLedgerBasket } from "@/lib/api/ledger";
 import { getPassport, searchRwa } from "@/lib/api/rwa";
 import { formatMoney } from "@/lib/format";
 import type { Passport } from "@/lib/types";
 import { RwaSearch } from "@/components/rwa/rwa-search";
 import { SessionClock } from "@/components/session-clock";
 import { VerdictTicket } from "@/components/landing/verdict-ticket";
-import { BellGapChart } from "@/components/landing/bell-gap";
+import { AfterTheBell } from "@/components/landing/after-the-bell";
 import { ReceiptDocument } from "@/components/receipt/truth-receipt";
 import { WeekendTax } from "@/components/pulse/weekend-tax";
 
@@ -28,50 +25,6 @@ async function loadFeatured(): Promise<{ p: Passport; check: PreTradeAnswer | nu
   } catch {
     return null;
   }
-}
-
-async function BellGapSection({ p }: { p: Passport }) {
-  const g = await getBellGap(p).catch(() => null);
-  if (!g) return null;
-  return <BellGapChart g={g} />;
-}
-
-async function LedgerFinding() {
-  const b = await getLedgerBasket().catch(() => null);
-  const h = b?.headline;
-  if (!b?.live || !h || h.weekendPremiumBps == null) return null;
-  const pct = (bps: number | null) => (bps == null ? "—" : `${(bps / 100).toFixed(2)}%`);
-  return (
-    <div className="grid gap-12 border-t border-night-line pt-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-5">
-        <h2 className="display text-4xl leading-[1.1] sm:text-5xl">
-          Across {h.weekendWindows} weekends, the weekend price missed Monday&apos;s open by {pct(h.weekendAbsErrorBps)}.
-        </h2>
-        <p className="max-w-xl text-[17px] leading-relaxed text-night-muted">
-          The Reopen Ledger grades every closed-market price for {h.tokens} tokens on the top-ranked stocks against where the share actually opened. Weekend
-          buyers paid a median {h.weekendPremiumBps > 0 ? "+" : ""}
-          {pct(h.weekendPremiumBps)} versus the open, and the token beat Friday&apos;s close as a forecast in {h.beatCloseRate == null ? "—" : `${Math.round(h.beatCloseRate * 100)}%`} of
-          weekends.
-        </p>
-        <Link href="/ledger" className="self-start rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
-          See every window
-        </Link>
-      </div>
-      <div>
-        <p className="text-sm text-night-muted">Median miss against the reopen, by issuer</p>
-        <ol className="mt-3 divide-y divide-night-line border-y border-night-line">
-          {b.byIssuer.slice(0, 6).map((i) => (
-            <li key={i.issuer} className="flex items-baseline justify-between gap-4 py-3 text-[15px]">
-              <span>{i.issuer}</span>
-              <span className="tabular text-night-muted">
-                <span className="text-night-text">{pct(i.medianAbsErrorBps)}</span> over {i.windows} windows
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  );
 }
 
 const CHECKS = [
@@ -122,20 +75,13 @@ export default async function Landing() {
           <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-10">
             <h2 className="display max-w-3xl text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">The bell stops at 4 PM. The tokens don&apos;t.</h2>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-night-muted">
-              The US stock market is closed for about 135 of the 168 hours in a week. Here is last weekend for Tesla, hour by hour. Scroll to watch it unfold.
+              The US stock market is closed for about 135 of the 168 hours in a week. Here is its most recent closure for Tesla, hour by hour. Scroll to watch it unfold.
             </p>
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-          {featured && (
-            <Suspense fallback={<div className="h-[60vh]" />}>
-              <BellGapSection p={featured.p} />
-            </Suspense>
-          )}
           <div className="pb-24">
-            <Suspense fallback={null}>
-              <LedgerFinding />
-            </Suspense>
+            <AfterTheBell rwaId={featured?.p.profile.rwaId ?? 14} />
           </div>
         </div>
       </section>
@@ -191,9 +137,7 @@ export default async function Landing() {
             Open Pulse
           </Link>
         </div>
-        <Suspense fallback={<div className="h-48 animate-pulse rounded-[var(--radius-panel)] border bg-paper" />}>
-          <WeekendTax />
-        </Suspense>
+        <WeekendTax />
       </section>
 
       {/* For agents */}
