@@ -3,6 +3,7 @@
  * price real right now, and can I get out?" Pure and deterministic. It checks
  * the data; it does not tell anyone what to trade.
  */
+import { formatEt } from "./format";
 import type { MarketSession } from "./session";
 
 export type Side = "buy" | "sell";
@@ -115,7 +116,7 @@ export function preTradeCheck(input: CheckInput): CheckResult {
     ...extra,
   });
 
-  rows.push({ label: "US session", value: session.open ? "Regular session open" : `Closed (${session.state}); opens ${session.nextOpen}` });
+  rows.push({ label: "US session", value: session.open ? "Regular session open" : `Closed (${session.state}), opens ${formatEt(session.nextOpen)}` });
   if (token.price == null) return done("NO_PRICE", "CMC returned no price for this token, so there is nothing to check.");
   rows.push({ label: "Token price (CMC)", value: usd(token.price) });
 

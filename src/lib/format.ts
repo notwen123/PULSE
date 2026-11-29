@@ -37,6 +37,15 @@ export function formatUtcTime(iso: string | null | undefined): string {
   return `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 19)} UTC`;
 }
 
+const etFmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+/** Market-facing time in New York, where the bell rings: "Mon, Nov 30, 9:30 AM ET". */
+export function formatEt(iso: string | null | undefined): string {
+  if (!iso) return NA;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? NA : `${etFmt.format(d)} ET`;
+}
+
 export const ASSET_TYPE_LABEL: Record<string, string> = {
   stock: "Stock",
   commodity: "Commodity",

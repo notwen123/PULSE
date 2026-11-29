@@ -44,7 +44,7 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     sizeUsd: opts.sizeUsd,
   });
   if (depth?.liquidityUsd != null) {
-    verdict.rows.push({ label: "Deepest pool", value: `${depth.venue ?? "DEX"} on ${depth.platform} (${depth.pools} pools seen)` });
+    verdict.rows.push({ label: "Deepest pool", value: `${depth.venue ?? "DEX"} on ${depth.platform ? depth.platform[0].toUpperCase() + depth.platform.slice(1) : "chain n/a"} (${depth.pools} pools seen)` });
     if (depth.volume24hUsd != null) {
       verdict.rows.push({
         label: "Pool 24h volume",

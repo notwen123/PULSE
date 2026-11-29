@@ -7,24 +7,25 @@ import { getCurrency } from "@/app/actions/currency";
 import { CmcError, describeCmcError } from "@/lib/api/cmc";
 import { getPassport } from "@/lib/api/rwa";
 import { explainPassport } from "@/lib/explain";
-import { ASSET_TYPE_LABEL, formatCompactMoney, formatMoney, formatUtcTime, parseAbout } from "@/lib/format";
-import type { EvidenceReceipt, Passport } from "@/lib/types";
+import { ASSET_TYPE_LABEL, formatCompactMoney, formatEt, formatMoney, parseAbout } from "@/lib/format";
+import type { Passport } from "@/lib/types";
+import { assetLogo } from "@/lib/asset-logos";
+import { SESSION_BOUND, marketSession } from "@/lib/session";
 import { DataModeBadge } from "@/components/data-mode-badge";
 import { ErrorState } from "@/components/state/error-state";
 import { TruthReceipt } from "@/components/receipt/truth-receipt";
 import { EvidenceTrail } from "@/components/receipt/evidence-trail";
 import { IdentityGraph } from "@/components/rwa/identity-graph";
-import { TokenCard } from "@/components/rwa/token-card";
+import { TokenTable } from "@/components/rwa/token-table";
 import { SaveButton } from "@/components/rwa/save-button";
 import { RecordView } from "@/components/rwa/record-view";
 import { ExplainPanel } from "@/components/rwa/explain-panel";
 import { AboutAsset } from "@/components/rwa/about-asset";
-import { assetLogo } from "@/lib/asset-logos";
-import { SESSION_BOUND } from "@/lib/session";
-import { SessionClock } from "@/components/session-clock";
 import { AfterBellPanel } from "@/components/rwa/afterbell-panel";
+import { SessionClock } from "@/components/session-clock";
+import { cn } from "@/lib/utils";
 
-type Props = { params: Promise<{ rwaId: string }> };
+type Props = { params: Promise<{ rwaId: string }>; searchParams: Promise<{ token?: string }> };
 
 function parseId(raw: string): number | null {
   const n = Number(raw);
@@ -44,35 +45,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: id ? `RWA Passport #${id}` : "RWA Passport" };
 }
 
-function Metric({ label, receipt, display, hint }: { label: string; receipt: EvidenceReceipt; display: string; hint: string }) {
+function Section({ id, title, lede, children }: { id?: string; title: string; lede?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 bg-paper p-5 sm:p-7">
-      <p className="eyebrow">{label}</p>
-      <TruthReceipt receipt={receipt} display={display}>
-        <span className="font-sans text-3xl font-semibold tracking-tight tabular sm:text-4xl">{display}</span>
-      </TruthReceipt>
-      <p className="text-xs text-muted-foreground">{hint}</p>
-    </div>
-  );
-}
-
-function Section({ n, eyebrow, title, children, aside }: { n: string; eyebrow: string; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-7">
-      <div className="flex items-center gap-4">
-        <span className="text-sm font-medium text-pulse">{n} · {eyebrow}</span>
-        <span className="rule flex-1" />
-        {aside}
+    <section id={id} className="flex scroll-mt-24 flex-col gap-6">
+      <div className="flex max-w-2xl flex-col gap-2">
+        <h2 className="display text-2xl sm:text-[1.75rem]">{title}</h2>
+        {lede && <p className="text-[15px] text-muted-foreground">{lede}</p>}
       </div>
-      <h2 className="display -mt-2 text-2xl sm:text-3xl">{title}</h2>
       {children}
     </section>
   );
 }
 
-export default async function PassportPage({ params }: Props) {
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+export default async function PassportPage({ params, searchParams }: Props) {
   const rwaId = parseId((await params).rwaId);
   if (!rwaId) notFound();
+  const initialToken = Number((await searchParams).token) || undefined;
 
   const result = await load(rwaId);
   if ("error" in result) {
@@ -90,204 +80,202 @@ export default async function PassportPage({ params }: Props) {
   const cur = p.currency;
   const asset = { rwaId: profile.rwaId, symbol: profile.symbol, name: profile.name };
   const logo = assetLogo(profile.symbol, profile.logo);
-  const price = aggregate ? formatMoney(aggregate.averageTokenizedPrice, cur) : null;
+  const sessionBound = SESSION_BOUND.has(profile.assetType);
+  const session = marketSession();
+  const ref = p.reference;
+  const refPrice = ref ? (session.open ? ref.regular : (ref.extended ?? ref.regular)) : null;
+  const refAt = ref ? (session.open ? ref.regularAt : (ref.extendedAt ?? ref.regularAt)) : null;
+  const avg = aggregate?.averageTokenizedPrice ?? null;
+  // Compare like with like: the aggregate is USD-flat unless a quotes[] currency was picked.
+  const avgVsShare = avg != null && refPrice != null && cur === "USD" ? (avg / refPrice - 1) * 100 : null;
+  const showCheck = sessionBound && p.tokens.some((t) => t.price != null);
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-24 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+    <div className="mx-auto flex max-w-7xl flex-col gap-20 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
       <RecordView asset={asset} />
 
-      {/* Passport header: identity left, the number that matters right */}
       <header className="flex flex-col gap-8">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Link href="/passport" className="hover:text-foreground">Passport</Link>
-          <ChevronRight className="size-3" />
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+          <Link href="/passport" className="hover:text-foreground">
+            Assets
+          </Link>
+          <ChevronRight className="size-3" aria-hidden />
           <span className="text-foreground">{profile.symbol}</span>
-          <span className="mx-2 h-3 w-px bg-border" />
-          <DataModeBadge mode={p.mode} />
-          {SESSION_BOUND.has(profile.assetType) && (
-            <>
-              <span className="mx-2 h-3 w-px bg-border" />
-              <SessionClock />
-            </>
-          )}
-        </div>
+          <DataModeBadge mode={p.mode} className="ml-2" />
+          {sessionBound && <SessionClock className="ml-2" />}
+        </nav>
 
-        <div className="reveal grid gap-8 border-b pb-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-          <div className="flex items-start gap-5">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="flex items-center gap-4">
             {logo && (
-              <Image src={logo} alt="" width={72} height={72} className="mt-2 size-14 shrink-0 rounded-2xl border bg-paper object-cover sm:size-[72px]" unoptimized={logo.startsWith("http")} />
+              <Image src={logo} alt="" width={64} height={64} className="size-14 shrink-0 rounded-[var(--radius-chip)] border bg-paper object-cover sm:size-16" unoptimized={logo.startsWith("http")} />
             )}
             <div className="min-w-0">
-              <p className="eyebrow">Real-world asset · {ASSET_TYPE_LABEL[profile.assetType]}</p>
-              <h1 className="display mt-2 text-4xl leading-[1.05] break-words sm:text-5xl">{profile.name}</h1>
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span className="text-lg font-medium">{profile.symbol}</span>
+              <h1 className="display text-3xl leading-tight break-words sm:text-[2.75rem]">{profile.name}</h1>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">{profile.symbol}</span>
+                <span>{ASSET_TYPE_LABEL[profile.assetType]}</span>
                 <TruthReceipt receipt={p.identityReceipt} display={String(profile.rwaId)} hideCue>
-                  <span className="rounded-full border border-pulse/40 bg-pulse-soft px-3 py-0.5 font-mono text-xs font-medium text-pulse">RWA #{profile.rwaId}</span>
+                  <span className="rounded-full border px-2.5 py-0.5 text-xs font-medium text-foreground hover:border-foreground/40">CMC RWA ID {profile.rwaId}</span>
                 </TruthReceipt>
-                {profile.rank != null && <span className="text-sm text-muted-foreground">Rank #{profile.rank}</span>}
-                <span className="text-sm text-muted-foreground">
-                  {profile.hasTokens == null ? "Tokenization not reported" : profile.hasTokens ? `${p.tokens.length} tracked tokens` : "No tracked tokens"}
-                </span>
+                {profile.rank != null && <span>Rank {profile.rank}</span>}
               </div>
             </div>
           </div>
+          <SaveButton asset={asset} />
+        </div>
 
-          <div className="flex flex-col items-start gap-3 lg:items-end lg:text-right">
-            {aggregate && price ? (
+        {/* The reference first, then the tokens measured against it. */}
+        <div className="grid overflow-hidden rounded-[var(--radius-panel)] border bg-paper md:grid-cols-[1fr_1fr_0.9fr]">
+          <div className="flex flex-col gap-2 border-b p-6 md:border-r md:border-b-0 sm:p-7">
+            <p className="text-sm text-muted-foreground">{ref ? `${ref.symbol} share, ${session.open ? "live" : ref.extended != null ? "last extended-hours print" : "last close"}` : "Listed share"}</p>
+            {ref && refPrice != null ? (
               <>
-                <p className="eyebrow">Average tokenized price</p>
-                <TruthReceipt receipt={aggregate.receipts.averageTokenizedPrice} display={price} className="lg:items-end">
-                  <span className="font-sans text-5xl font-semibold tracking-tight tabular sm:text-6xl">{price}</span>
+                <TruthReceipt receipt={ref.receipt} display={formatMoney(refPrice, ref.currency)}>
+                  <span className="text-4xl font-semibold tracking-tight tabular sm:text-5xl">{formatMoney(refPrice, ref.currency)}</span>
+                </TruthReceipt>
+                <p className="text-xs text-muted-foreground">{formatEt(refAt)}, from the listed market.</p>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">{sessionBound ? "No listed-share reference available right now." : "Not a US-listed share, so there is no session reference."}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-2 border-b p-6 md:border-r md:border-b-0 sm:p-7">
+            <p className="text-sm text-muted-foreground">Average tokenized price</p>
+            {aggregate && avg != null ? (
+              <>
+                <TruthReceipt receipt={aggregate.receipts.averageTokenizedPrice} display={formatMoney(avg, cur)}>
+                  <span className="text-4xl font-semibold tracking-tight tabular sm:text-5xl">{formatMoney(avg, cur)}</span>
                 </TruthReceipt>
                 <p className="text-xs text-muted-foreground">
-                  CMC tracked aggregate{aggregate.lastUpdated ? ` · ${formatUtcTime(aggregate.lastUpdated)}` : ""}
+                  {avgVsShare != null && (
+                    <span className={cn("mr-1 font-medium text-foreground", Math.abs(avgVsShare) > 2 && "text-down")}>
+                      {avgVsShare >= 0 ? "▲ +" : "▼ "}
+                      {avgVsShare.toFixed(2)}% vs share.
+                    </span>
+                  )}
+                  An average across tokens, not the price of any one.
                 </p>
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">No tokenized quote in the latest CMC response.</p>
+              <p className="text-sm text-muted-foreground">CMC returned no tokenized quote for this asset.</p>
             )}
-            <SaveButton asset={asset} />
           </div>
+          <dl className="grid grid-cols-2 content-center gap-x-6 gap-y-4 p-6 sm:p-7">
+            <div>
+              <dt className="text-xs text-muted-foreground">Tokenized market cap</dt>
+              <dd className="mt-1 text-lg font-semibold tabular">
+                {aggregate ? (
+                  <TruthReceipt receipt={aggregate.receipts.tokenizedMarketCap} display={formatCompactMoney(aggregate.tokenizedMarketCap, cur)} hideCue>
+                    {formatCompactMoney(aggregate.tokenizedMarketCap, cur)}
+                  </TruthReceipt>
+                ) : (
+                  "—"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">24h token volume</dt>
+              <dd className="mt-1 text-lg font-semibold tabular">
+                {aggregate ? (
+                  <TruthReceipt receipt={aggregate.receipts.tokenizedVolume24h} display={formatCompactMoney(aggregate.tokenizedVolume24h, cur)} hideCue>
+                    {formatCompactMoney(aggregate.tokenizedVolume24h, cur)}
+                  </TruthReceipt>
+                ) : (
+                  "—"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Tokens</dt>
+              <dd className="mt-1 text-lg font-semibold tabular">{p.tokens.length}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Issuers / chains</dt>
+              <dd className="mt-1 text-lg font-semibold tabular">
+                {p.issuers.length} / {p.chains.length}
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        {(profile.description || profile.facts.length > 0 || profile.website) && (
-          <div className="grid gap-8 md:grid-cols-[1.4fr_1fr]">
-            <AboutAsset sections={parseAbout(profile.description)} />
-            <dl className="grid content-start grid-cols-[8.5rem_1fr] gap-y-3 self-start text-sm md:border-l md:pl-8">
-              {profile.facts.map((f) => (
-                <div key={f.label} className="contents">
-                  <dt className="eyebrow pt-0.5">{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))}
-              {profile.website && (
-                <>
-                  <dt className="eyebrow pt-0.5">Website</dt>
-                  <dd>
-                    <a href={profile.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
-                      {profile.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
-                      <ArrowUpRight className="size-3.5" />
-                    </a>
-                  </dd>
-                </>
-              )}
-            </dl>
-          </div>
-        )}
-
         {p.warnings.length > 0 && (
-          <ul className="flex flex-col gap-1 font-mono text-xs text-warn">
+          <ul className="flex flex-col gap-1.5 rounded-[var(--radius-chip)] border border-warn/40 bg-warn-soft px-4 py-3 text-sm text-warn" role="note">
             {p.warnings.map((w) => (
-              <li key={w}>! {w}</li>
+              <li key={w}>{w}</li>
             ))}
           </ul>
         )}
       </header>
 
-      {SESSION_BOUND.has(profile.assetType) && p.tokens.length > 0 && (
-        <Section n="00" eyebrow="AfterBell" title="Is this price real right now, and can you get out?">
-          <AfterBellPanel rwaId={profile.rwaId} tokens={p.tokens.map((t) => ({ cryptoId: t.cryptoId, symbol: t.symbol, issuer: t.issuer?.name ?? null }))} />
+      {showCheck && (
+        <Section id="afterbell" title="Check a trade before you make it" lede="Pick a token, a side and a size. AfterBell checks the price against the share, the US session, pool depth and the issuer's door.">
+          <AfterBellPanel
+            rwaId={profile.rwaId}
+            initialToken={initialToken}
+            tokens={p.tokens.map((t) => ({ cryptoId: t.cryptoId, symbol: t.symbol, issuer: t.issuer?.name ?? null }))}
+          />
         </Section>
       )}
 
-      <Section n="01" eyebrow="Identity" title="What exactly is this tokenized asset?">
-        <div className="surface px-4 py-12 sm:px-10">
-          <IdentityGraph passport={p} />
-        </div>
-      </Section>
-
       <Section
-        n="02"
-        eyebrow="Tokenized aggregate"
-        title="Across all tracked representations"
-        aside={<span className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">values in {cur}</span>}
-      >
-        {aggregate ? (
-          <div className="grid gap-px overflow-hidden rounded-2xl border bg-border sm:grid-cols-3" style={{ boxShadow: "var(--shadow-paper)" }}>
-            <Metric
-              label="Average tokenized price"
-              receipt={aggregate.receipts.averageTokenizedPrice}
-              display={formatMoney(aggregate.averageTokenizedPrice, cur)}
-              hint="An aggregate — not the executable price of any single token"
-            />
-            <Metric
-              label="Tokenized market cap"
-              receipt={aggregate.receipts.tokenizedMarketCap}
-              display={formatCompactMoney(aggregate.tokenizedMarketCap, cur)}
-              hint="Across tracked tokens"
-            />
-            <Metric
-              label="24h tokenized volume"
-              receipt={aggregate.receipts.tokenizedVolume24h}
-              display={formatCompactMoney(aggregate.tokenizedVolume24h, cur)}
-              hint="CMC-tracked, last 24 hours"
-            />
-          </div>
-        ) : (
-          <ErrorState compact title="Quote unavailable" detail="CMC did not return a tokenized aggregate quote for this asset right now." />
-        )}
-        {p.reference && (
-          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
-            <span className="eyebrow">Listed share · outside CMC</span>
-            <TruthReceipt receipt={p.reference.receipt} display={formatMoney(p.reference.regular, p.reference.currency)}>
-              <span className="font-mono tabular">
-                {p.reference.symbol} {formatMoney(p.reference.regular, p.reference.currency)}
-                <span className="text-muted-foreground"> · {formatUtcTime(p.reference.regularAt)}</span>
-              </span>
-            </TruthReceipt>
-            {p.reference.extended != null && (
-              <span className="font-mono text-muted-foreground tabular">
-                extended hours {formatMoney(p.reference.extended, p.reference.currency)} · {formatUtcTime(p.reference.extendedAt)}
-              </span>
-            )}
-          </div>
-        )}
-      </Section>
-
-      <Section
-        n="03"
-        eyebrow="Individual representations"
-        title={`${p.tokens.length} tracked token${p.tokens.length === 1 ? "" : "s"}`}
-        aside={
-          p.tokens.some((t) => t.currency !== cur) ? (
-            <span className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">Token prices in {p.tokens[0]?.currency}, as returned by CMC</span>
-          ) : undefined
-        }
+        title={`Every token tracking ${profile.name}`}
+        lede={`${plural(p.tokens.length, "token")} from ${plural(p.issuers.length, "issuer")} on ${plural(p.chains.length, "chain")}. Each is a separate instrument with its own issuer, legal form and price.${p.tokens.some((t) => t.currency !== cur) ? ` Token prices are in ${p.tokens[0]?.currency}, as CMC returns them.` : ""}`}
       >
         {p.tokens.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {p.tokens.map((t) => (
-              <TokenCard key={t.cryptoId} token={t} />
-            ))}
-          </div>
+          <TokenTable tokens={p.tokens} refPrice={cur === "USD" || p.tokens[0]?.currency === "USD" ? refPrice : null} rwaId={profile.rwaId} checkable={showCheck} />
         ) : (
-          <p className="surface p-5 text-sm text-muted-foreground">
+          <p className="rounded-[var(--radius-panel)] border bg-paper p-5 text-sm text-muted-foreground">
             {profile.hasTokens === false ? "CMC reports no tokenized representations for this asset." : "No token representations were returned in the latest CMC quote."}
           </p>
         )}
       </Section>
 
-      {p.tradfi.length > 0 && (
-        <Section n="04" eyebrow="TradFi reference" title="Where the underlying asset trades">
-          <div className="overflow-hidden rounded-2xl border bg-paper">
-            {p.tradfi.map((t, i) => (
-              <div key={i} className="flex items-center justify-between gap-4 border-b px-5 py-3.5 text-sm last:border-b-0">
-                <span className="font-medium">{t.venue ?? "Venue not reported"}</span>
-                <span className="font-mono text-muted-foreground">{t.ticker ?? "—"}</span>
-                {t.price != null ? (
-                  <span className="font-mono tabular">{formatMoney(t.price, t.currency ?? cur)}</span>
-                ) : t.url ? (
-                  <a href={t.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs underline-offset-4 hover:underline">
-                    Market page <ArrowUpRight className="size-3" />
-                  </a>
-                ) : (
-                  <span className="text-xs text-muted-foreground">No price in CMC data</span>
-                )}
-              </div>
-            ))}
+      <Section title="Who stands behind each token" lede="The asset, its CMC identity, each issuer and the chains its tokens live on.">
+        <div className="rounded-[var(--radius-panel)] border bg-paper px-4 py-10 sm:px-10">
+          <IdentityGraph passport={p} />
+        </div>
+      </Section>
+
+      {(profile.description || profile.facts.length > 0 || profile.website || p.tradfi.length > 0) && (
+        <Section title={`About ${profile.name}`}>
+          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
+            <AboutAsset sections={parseAbout(profile.description)} />
+            <dl className="grid content-start grid-cols-[9rem_1fr] gap-y-3 self-start text-sm md:border-l md:pl-8">
+              {profile.facts.map((f) => (
+                <div key={f.label} className="contents">
+                  <dt className="text-muted-foreground">{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+              {profile.website && (
+                <>
+                  <dt className="text-muted-foreground">Website</dt>
+                  <dd>
+                    <a href={profile.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                      {profile.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                      <ArrowUpRight className="size-3.5" aria-hidden />
+                    </a>
+                  </dd>
+                </>
+              )}
+              {p.tradfi.map((t, i) => (
+                <div key={i} className="contents">
+                  <dt className="text-muted-foreground">Listed on</dt>
+                  <dd>
+                    {t.url ? (
+                      <a href={t.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline-offset-4 hover:underline">
+                        {t.venue ?? "Venue"} {t.ticker && `(${t.ticker})`}
+                        <ArrowUpRight className="size-3.5" aria-hidden />
+                      </a>
+                    ) : (
+                      `${t.venue ?? "Venue not reported"} ${t.ticker ? `(${t.ticker})` : ""}`
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <p className="text-xs text-muted-foreground">Reference only, as listed by CMC. These venues are separate from the on-chain tokens above.</p>
         </Section>
       )}
 
