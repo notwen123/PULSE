@@ -57,7 +57,7 @@ export default function DevelopersPage() {
           Tools: <code className="font-mono">pre_trade_check</code>, <code className="font-mono">market_session</code>, <code className="font-mono">door_status</code>,{" "}
           <code className="font-mono">reopen_grade</code>. A thin stdio client over this API, so the CMC key never reaches the agent.
         </p>
-        <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-[12px]">claude mcp add pulse -e PULSE_URL=https://pulse-cmc.vercel.app -- node mcp/server.mjs</pre>
+        <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-[12px]">claude mcp add pulse -e PULSE_URL=https://pulse.zen-web.workers.dev -- node mcp/server.mjs</pre>
       </section>
 
       <section className="flex flex-col gap-4">

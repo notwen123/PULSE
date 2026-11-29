@@ -370,11 +370,14 @@ npm run dev                    # http://localhost:3000
 
 Without a key, PULSE still runs: RWA pages show labelled demo data, and Fear & Greed / Altcoin Season load live through CMC's keyless public API.
 
-### Deploy to Vercel
+### Deploy to Cloudflare Workers
 
-1. Import the repo at [vercel.com/new](https://vercel.com/new). Vercel detects Next.js; `vercel.json` pins the framework and the `iad1` region.
-2. Add `CMC_API_KEY` for Production and Preview.
-3. Deploy.
+Live at **https://pulse.zen-web.workers.dev**. PULSE runs on Workers through the [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare); Next's fetch cache lives in Workers KV behind the regional Cache API, so CMC credits are spent per revalidate window, not per request.
+
+1. `npx wrangler login`
+2. `npx wrangler kv namespace create NEXT_INC_CACHE_KV` and put the id in `wrangler.jsonc` (already set for the live deployment).
+3. `npx wrangler secret put CMC_API_KEY`
+4. `npm run deploy` (`npm run preview` runs the same worker locally in workerd).
 
 ---
 

@@ -8,7 +8,9 @@ export const DEX_POOLS = "/v1/dex/token/pools";
 // ponytail: CMC coin slug → DEX `platform` name for the chains tokenized stocks live on; add more as they appear.
 const PLATFORM: Record<string, string> = { bnb: "bsc", ethereum: "ethereum", solana: "solana", arbitrum: "arbitrum", base: "base", polygon: "polygon" };
 
+/** Live /v1/dex/token/pools item (captured 29 Nov 2026): strings for numbers, `exn` = venue, `v24` = 24h USD volume. */
 interface CmcPool {
+  v24?: string | number | null;
   liqUsd?: string | number | null;
   liquidity?: string | number | null;
   exn?: string;
@@ -21,6 +23,8 @@ export interface TokenDepth {
   /** Deepest pool's USD liquidity across every chain the token is on. */
   liquidityUsd: number | null;
   pools: number;
+  /** 24h USD volume of that deepest pool; 0 means its price hasn't been traded on for a day. */
+  volume24hUsd: number | null;
   venue: string | null;
   platform: string | null;
   receipt: EvidenceReceipt | null;
@@ -53,10 +57,11 @@ export async function tokenDepth(contracts: { platform: string; address: string 
   const settled = (await Promise.allSettled(calls)).flatMap((s) => (s.status === "fulfilled" ? [s.value] : []));
   const top = settled.filter((s) => s.best).sort((a, b) => b.best!.liq! - a.best!.liq!)[0];
   const count = settled.reduce((n, s) => n + s.pools.length, 0);
-  if (!top?.best) return { liquidityUsd: null, pools: count, venue: null, platform: null, receipt: null };
+  if (!top?.best) return { liquidityUsd: null, pools: count, volume24hUsd: null, venue: null, platform: null, receipt: null };
   return {
     liquidityUsd: top.best.liq,
     pools: count,
+    volume24hUsd: asNum(top.best.p.v24),
     venue: top.best.p.exn ?? top.best.p.dexName ?? null,
     platform: top.platform,
     receipt: makeReceipt(top.r.meta, {

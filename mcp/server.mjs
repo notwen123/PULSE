@@ -2,14 +2,14 @@
 // PULSE AfterBell MCP server (stdio). Thin client over a PULSE deployment's
 // HTTP API, so the CMC key stays on that server and never reaches the agent.
 //
-//   PULSE_URL=https://pulse-cmc.vercel.app node mcp/server.mjs
+//   PULSE_URL=https://pulse.zen-web.workers.dev node mcp/server.mjs
 //
 // Claude Code: claude mcp add pulse -- node /path/to/PULSE/mcp/server.mjs
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-const BASE = (process.env.PULSE_URL || "https://pulse-cmc.vercel.app").replace(/\/$/, "");
+const BASE = (process.env.PULSE_URL || "https://pulse.zen-web.workers.dev").replace(/\/$/, "");
 
 async function get(path, params = {}) {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== "").map(([k, v]) => [k, String(v)]));

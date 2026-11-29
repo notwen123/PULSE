@@ -43,7 +43,15 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     side: opts.side,
     sizeUsd: opts.sizeUsd,
   });
-  if (depth?.liquidityUsd != null) verdict.rows.push({ label: "Deepest pool", value: `${depth.venue ?? "DEX"} on ${depth.platform} (${depth.pools} pools seen)` });
+  if (depth?.liquidityUsd != null) {
+    verdict.rows.push({ label: "Deepest pool", value: `${depth.venue ?? "DEX"} on ${depth.platform} (${depth.pools} pools seen)` });
+    if (depth.volume24hUsd != null) {
+      verdict.rows.push({
+        label: "Pool 24h volume",
+        value: depth.volume24hUsd > 0 ? `$${Math.round(depth.volume24hUsd).toLocaleString("en-US")}` : "$0: no trades in 24h, the pool price may be stale",
+      });
+    }
+  }
 
   const d = doorFor(token.issuer?.name);
   const door = d ? { ...d, match: undefined, access: opts.region ? access(d, opts.region) : null } : null;
