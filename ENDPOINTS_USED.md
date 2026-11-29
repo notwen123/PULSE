@@ -11,6 +11,8 @@ Every endpoint below is called from `src/lib/api/` through the single server-sid
 | `/v5/real-world-assets/issuers/list` | Issuers | `/issuers`, Passport issuer cards (token counts, website) | Basic+ · 1 credit / request · 30s | `issuers[].{issuer_id,name,num_tokens,website,logo}` | 15 min |
 | `/v5/real-world-assets/issuers` | One issuer + linked tokens | `/issuers/[id]` (issuer → tokens → Passports) | Basic+ · 1 credit / request · 30s | `tokens[].{crypto_id,name,symbol,rwa_id}` | 15 min |
 | `/v2/cryptocurrency/info` | Chain/platform per token | Token cards "Chain", identity graph "Chains" | Basic+ · batched by id | `data[id].platform.name`, `contract_address[].platform.name`, `logo` | 24 h |
+| `/v2/cryptocurrency/ohlcv/historical` | **Round 2.** 90 days of 6-hourly closes per token `crypto_id` | Reopen Ledger (`/ledger`, `/api/ledger`), Weekend Tax | Per CMC docs: historical tier; credits scale with data points (~360 per token) | `data[id].quotes[].{time_close, quote.USD.close}` | 6 h |
+| `/v1/dex/token/pools` | **Round 2.** Deepest pool liquidity per token deployment | AfterBell exit check (`/api/check`) | Keyless via `/public-api` | `data[].liqUsd` (string), `exn` | 5 min |
 | `/v1/global-metrics/quotes/latest` | Global market context | Daily Pulse | Basic+ · 1 credit | `btc_dominance`, `eth_dominance`, `quote[CUR].{total_market_cap,total_volume_24h,total_market_cap_yesterday_percentage_change}` | 5 min |
 | `/v3/fear-and-greed/latest` | Market mood | Daily Pulse, `/api/verify?q=fear-and-greed` | Basic+ · 1 credit · 15 min; also keyless via `/public-api` | `value`, `value_classification`, `update_time` | 15 min |
 | `/v1/altcoin-season-index/latest` | Market season | Daily Pulse, `/api/verify?q=altcoin-season` | Basic+ · 1 credit · 15 min; also keyless via `/public-api` | `altcoin_index`, `snapshot_time` | 15 min |
@@ -18,6 +20,10 @@ Every endpoint below is called from `src/lib/api/` through the single server-sid
 ## Not used
 
 **`/v5/real-world-assets/market-pairs/list`** is **not** required by the main implementation. CMC lists it for Growth, Professional and Enterprise only. PULSE never claims venue coverage or a "cheapest market". It shows CMC-tracked quotes and nothing more.
+
+## Outside CMC
+
+CMC has no quote for the listed share behind a tokenized stock. AfterBell's reference price and the reopen open come from Yahoo Finance's public chart API (`/v8/finance/chart/{ticker}`), always labelled **Outside CMC** in the UI and `verificationStatus: "external"` in receipts, never "verified". Swap for a licensed feed before commercial use.
 
 ## Request budget per screen
 

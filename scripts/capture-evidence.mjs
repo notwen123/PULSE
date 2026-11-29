@@ -21,6 +21,9 @@ const CALLS = [
   ["global-metrics", "/v1/global-metrics/quotes/latest", {}],
   ["fear-and-greed", "/v3/fear-and-greed/latest", {}],
   ["altcoin-season", "/v1/altcoin-season-index/latest", {}],
+  // Round 2 (AfterBell): token price history for the Reopen Ledger, DEX depth for the exit check.
+  ["ohlcv-historical", "/v2/cryptocurrency/ohlcv/historical", { id: "37004", time_period: "hourly", interval: "6h", count: "20", convert: "USD" }],
+  ["dex-token-pools", "/v1/dex/token/pools", { platform: "solana", address: "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB" }],
 ];
 
 const canonical = (v) =>
