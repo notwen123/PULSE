@@ -19,7 +19,7 @@ export default async function LedgerPage() {
         <h1 className="display text-4xl leading-[1.05] sm:text-5xl">Only the reopen can grade a closed-market price.</h1>
         <p className="max-w-2xl text-muted-foreground">
           When the US market is shut, token venues agreeing with each other proves nothing. The Reopen Ledger takes every token price CMC recorded while the
-          market was closed (last 90 days, every 6h, /v2/cryptocurrency/ohlcv/historical) and grades it against where the share actually reopened
+          market was closed (last last ~90 days, from /v2/cryptocurrency/ohlcv/historical or, when the plan lacks it, CMC's keyless DEX candles /v1/k-line/candles) and grades it against where the share actually reopened
           (daily opens, outside CMC).
         </p>
       </header>

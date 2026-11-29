@@ -4,7 +4,7 @@ import { badRequest, jsonError } from "@/lib/api/http";
 import { ENDPOINTS_USED } from "@/lib/endpoints";
 import { canonicalJson } from "@/lib/receipt";
 
-const KEYLESS = new Set(["/v3/fear-and-greed/latest", "/v1/altcoin-season-index/latest", "/v1/dex/token/pools"]);
+const KEYLESS = new Set(["/v3/fear-and-greed/latest", "/v1/altcoin-season-index/latest", "/v1/dex/token/pools", "/v1/k-line/candles"]);
 const ALLOWED = new Set<string>(ENDPOINTS_USED.map((e) => e.path));
 
 /**

@@ -44,3 +44,12 @@ describe("gradeWindows", () => {
     expect(median([3, 1, 2, 4])).toBe(2.5);
   });
 });
+
+describe("barsFromKline (live CMC DEX candle shape)", async () => {
+  const { barsFromKline } = await import("@/lib/ledger");
+  it("stamps each candle at its close and drops junk", () => {
+    const c = [[357.56, 358.16, 356.67, 356.96, 2155.6, 1794146400000, 48], ["x"], null];
+    expect(barsFromKline(c, 3_600_000)).toEqual([{ at: new Date(1794146400000 + 3_600_000).toISOString(), close: 356.96 }]);
+    expect(barsFromKline({}, 1)).toEqual([]);
+  });
+});

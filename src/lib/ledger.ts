@@ -18,6 +18,20 @@ export interface SessionBar {
   close: number;
 }
 
+/**
+ * CMC DEX k-line candle, live shape (29 Nov 2026): [open, high, low, close, volume, openTimeMs, traders].
+ * Each bar is stamped at its close (open time + interval) so a candle never leaks past the instant it describes.
+ */
+export function barsFromKline(candles: unknown, intervalMs: number): Bar[] {
+  if (!Array.isArray(candles)) return [];
+  return candles.flatMap((c) => {
+    if (!Array.isArray(c)) return [];
+    const close = Number(c[3]);
+    const openMs = Number(c[5]);
+    return Number.isFinite(close) && close > 0 && Number.isFinite(openMs) ? [{ at: new Date(openMs + intervalMs).toISOString(), close }] : [];
+  });
+}
+
 export interface GradedWindow {
   kind: "weekend" | "overnight";
   closedAt: string;

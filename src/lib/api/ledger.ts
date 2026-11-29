@@ -1,11 +1,26 @@
 import "server-only";
 import { gradeWindows, median, summarize, type Bar, type GradedWindow, type LedgerStats } from "@/lib/ledger";
 import type { ResponseMeta } from "@/lib/types";
-import { cmcGet, hasCmcKey } from "./cmc";
+import { barsFromKline } from "@/lib/ledger";
+import { CmcError, cmcGet, hasCmcKey } from "./cmc";
 import { getDailyBars } from "./reference";
 import { getPassport, listRwas } from "./rwa";
 
 export const OHLCV = "/v2/cryptocurrency/ohlcv/historical";
+export const KLINE = "/v1/k-line/candles";
+const DEX_PLATFORM: Record<string, string> = { solana: "solana", ethereum: "ethereum", bnb: "bsc", base: "base", arbitrum: "arbitrum" };
+
+/**
+ * Fallback when the key's plan doesn't include OHLCV history: CMC's keyless DEX
+ * candles for one of the token's deployments (4h, ~83 days in 500 candles).
+ */
+async function klineHistory(contracts: { platform: string; address: string }[]): Promise<{ bars: Bar[]; meta: ResponseMeta } | null> {
+  const order = ["solana", "ethereum", "bnb", "base", "arbitrum"];
+  const c = [...contracts].filter((x) => DEX_PLATFORM[x.platform]).sort((a, b) => order.indexOf(a.platform) - order.indexOf(b.platform))[0];
+  if (!c) return null;
+  const r = await cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "4h" }, { revalidate: 21_600, keyless: true });
+  return { bars: barsFromKline(r.data, 4 * 3_600_000), meta: r.meta };
+}
 const DAYS = 90;
 
 interface CmcOhlcvQuote {
@@ -62,7 +77,13 @@ export async function getAssetLedger(rwaId: number, maxTokens = 4): Promise<Asse
   const top = p.tokens.filter((t) => t.price != null).sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0)).slice(0, maxTokens);
   const graded = await Promise.allSettled(
     top.map(async (t) => {
-      const h = await tokenHistory(t.cryptoId);
+      const h = await tokenHistory(t.cryptoId).catch(async (e: unknown) => {
+        if (e instanceof CmcError && (e.kind === "forbidden" || e.kind === "missing_key")) {
+          const k = await klineHistory(t.contracts);
+          if (k) return k;
+        }
+        throw e;
+      });
       const { windows, unit } = gradeWindows(h.bars, sessions);
       return {
         cryptoId: t.cryptoId,
