@@ -108,7 +108,7 @@ export default async function Landing() {
       {/* Receipts */}
       {featured?.p.aggregate && priceReceipt && (
         <section className="border-y bg-paper">
-          <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-28 sm:px-6 lg:grid-cols-2 lg:px-10">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-28 sm:px-6 lg:grid-cols-2 lg:px-10 [&>*]:min-w-0">
             <div className="flex flex-col gap-5">
               <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Every number comes with a receipt you can check.</h2>
               <p className="max-w-lg text-[17px] leading-relaxed text-muted-foreground">
@@ -142,7 +142,7 @@ export default async function Landing() {
 
       {/* For agents */}
       <section className="night">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:px-10">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:px-10 [&>*]:min-w-0">
           <div className="flex flex-col gap-4">
             <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Agents trade at 3 AM. Give them the check.</h2>
             <p className="max-w-lg text-[17px] leading-relaxed text-night-muted">

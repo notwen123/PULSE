@@ -161,15 +161,15 @@ export function RwaSearch({ variant = "hero", autoFocus = false }: { variant?: "
                 <span className="size-1.5 shrink-0 rounded-full bg-pulse" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{r.name}</span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {r.symbol} · {ASSET_TYPE_LABEL[r.assetType]}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">RWA #{r.rwaId}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">RWA #{r.rwaId}</span>
               </button>
             ))}
             {state.status === "done" && results.length > 0 && (
-              <p className="border-t px-4 py-2 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+              <p className="border-t px-4 py-2 text-xs text-muted-foreground">
                 Resolved by /v5/real-world-assets/map {state.mode === "demo" && "· demo data"}
               </p>
             )}
@@ -188,7 +188,7 @@ export function RwaSearch({ variant = "hero", autoFocus = false }: { variant?: "
                 setQuery(ex);
                 void submit(ex);
               }}
-              className="rounded-full border bg-paper px-3 py-1 font-mono text-xs transition-colors hover:border-foreground/30 hover:bg-muted"
+              className="rounded-full border bg-paper px-3 py-1 text-[13px] transition-colors hover:border-foreground/30 hover:bg-muted"
             >
               {ex}
             </button>
