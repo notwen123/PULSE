@@ -5,11 +5,12 @@
 
 export type DataMode = "live" | "demo";
 
-export type VerificationStatus = "verified" | "demo" | "unavailable" | "error";
+/** `external`: a reference value from outside CMC (e.g. the listed share price). Never shown as verified. */
+export type VerificationStatus = "verified" | "demo" | "unavailable" | "error" | "external";
 
 /** Where a number came from. Every important metric in PULSE carries one. */
 export interface EvidenceReceipt {
-  source: "CoinMarketCap";
+  source: "CoinMarketCap" | "Yahoo Finance";
   /** Endpoint path, e.g. /v5/real-world-assets/quotes/latest */
   endpoint: string;
   /** Query params sent (never includes the API key). */
@@ -116,6 +117,19 @@ export interface IssuerSummary {
   website: string | null;
 }
 
+/** Listed-share price from outside CMC (see lib/api/reference.ts). */
+export interface ReferencePrice {
+  symbol: string;
+  /** Last regular-session price (the close, when the market is shut). */
+  regular: number | null;
+  regularAt: string | null;
+  /** Latest pre/after-hours trade, if one is newer than the regular price. */
+  extended: number | null;
+  extendedAt: string | null;
+  currency: string;
+  receipt: EvidenceReceipt;
+}
+
 export interface Passport {
   mode: DataMode;
   currency: string;
@@ -124,6 +138,8 @@ export interface Passport {
   aggregate: AggregateQuote | null;
   tokens: TokenRepresentation[];
   tradfi: TradfiMarket[];
+  /** Stocks/ETFs only; null when no outside reference was available. */
+  reference: ReferencePrice | null;
   issuers: IssuerSummary[];
   chains: string[];
   /** Non-fatal problems (e.g. issuer index unavailable). Shown quietly in the UI. */

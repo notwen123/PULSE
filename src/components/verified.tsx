@@ -1,4 +1,4 @@
-import { Check, FlaskConical, Minus, TriangleAlert } from "lucide-react";
+import { Check, FlaskConical, Globe, Minus, TriangleAlert } from "lucide-react";
 import type { VerificationStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -7,9 +7,10 @@ const COPY: Record<VerificationStatus, { short: string; long: string }> = {
   demo: { short: "Demo data", long: "Demo data — not a live CMC response" },
   unavailable: { short: "Not in CMC data", long: "Not available in CMC data" },
   error: { short: "Source error", long: "CMC request failed" },
+  external: { short: "Outside CMC", long: "Reference value from outside CMC" },
 };
 
-const ICON = { verified: Check, demo: FlaskConical, unavailable: Minus, error: TriangleAlert } as const;
+const ICON = { verified: Check, demo: FlaskConical, unavailable: Minus, error: TriangleAlert, external: Globe } as const;
 
 /**
  * The single visual language for provenance. Used on metrics, receipts,

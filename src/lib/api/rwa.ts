@@ -14,6 +14,8 @@ import type {
   RwaIdentity,
   RwaListRow,
 } from "@/lib/types";
+import { getReference } from "./reference";
+import { SESSION_BOUND } from "@/lib/session";
 import { CmcError, cmcGet, demoResult, hasCmcKey, type CmcResult } from "./cmc";
 import type {
   CmcCryptoInfoData,
@@ -28,6 +30,7 @@ import {
   cryptoInfoById,
   issuerListItems,
   normalizeAggregate,
+  normalizeAssetType,
   normalizeIdentity,
   normalizeIssuer,
   normalizeListRow,
@@ -169,10 +172,13 @@ export async function getPassport(rwaId: number, currency: string): Promise<Pass
     fetchInfo(rwaId),
     fetchQuotes([rwaId], currency).catch((e: unknown) => e as Error),
   ]);
-
   const infoIndex = info.data.rwa_assets.findIndex((a) => a.rwa_id === rwaId);
   const infoItem = info.data.rwa_assets[infoIndex];
   if (!infoItem) throw new CmcError("not_found", "CMC returned no metadata for this rwa_id", RWA.info);
+
+  // Outside-CMC listed-share price, resolved alongside the second wave below.
+  const profileType = normalizeAssetType(infoItem.asset_type);
+  const referenceP = info.meta.mode === "live" && SESSION_BOUND.has(profileType) ? getReference(infoItem.symbol) : Promise.resolve(null);
 
   const warnings: string[] = [];
   const responses: ResponseMeta[] = [info.meta];
@@ -223,6 +229,7 @@ export async function getPassport(rwaId: number, currency: string): Promise<Pass
     aggregate: quoteItem && !(quotes instanceof Error) ? normalizeAggregate(quoteItem, quotes.meta, currency, quoteIndex) : null,
     tokens,
     tradfi: normalizeTradfi(quoteItem?.tradfi_markets),
+    reference: await referenceP,
     issuers,
     chains: [...new Set(tokens.flatMap((t) => t.chains))],
     warnings,

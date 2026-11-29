@@ -32,6 +32,7 @@ const base: Passport = {
   aggregate: null,
   tokens: [],
   tradfi: [],
+  reference: null,
   issuers: [],
   chains: [],
   warnings: [],

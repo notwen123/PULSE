@@ -220,6 +220,22 @@ export default async function PassportPage({ params }: Props) {
         ) : (
           <ErrorState compact title="Quote unavailable" detail="CMC did not return a tokenized aggregate quote for this asset right now." />
         )}
+        {p.reference && (
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
+            <span className="eyebrow">Listed share · outside CMC</span>
+            <TruthReceipt receipt={p.reference.receipt} display={formatMoney(p.reference.regular, p.reference.currency)}>
+              <span className="font-mono tabular">
+                {p.reference.symbol} {formatMoney(p.reference.regular, p.reference.currency)}
+                <span className="text-muted-foreground"> · {formatUtcTime(p.reference.regularAt)}</span>
+              </span>
+            </TruthReceipt>
+            {p.reference.extended != null && (
+              <span className="font-mono text-muted-foreground tabular">
+                extended hours {formatMoney(p.reference.extended, p.reference.currency)} · {formatUtcTime(p.reference.extendedAt)}
+              </span>
+            )}
+          </div>
+        )}
       </Section>
 
       <Section

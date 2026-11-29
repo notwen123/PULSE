@@ -41,7 +41,10 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 export function ReceiptDocument({ receipt, display, animate = true }: { receipt: EvidenceReceipt; display: string; animate?: boolean }) {
   const reduced = useReducedMotion();
   const query = new URLSearchParams(receipt.params).toString();
-  const curl = `curl -G '${CMC_BASE}${receipt.endpoint}${query ? `?${query}` : ""}' \\\n  -H "X-CMC_PRO_API_KEY: $CMC_API_KEY"`;
+  const cmc = receipt.source === "CoinMarketCap";
+  const curl = cmc
+    ? `curl -G '${CMC_BASE}${receipt.endpoint}${query ? `?${query}` : ""}' \\\n  -H "X-CMC_PRO_API_KEY: $CMC_API_KEY"`
+    : `curl '${receipt.endpoint}${query ? `?${query}` : ""}'`;
   const serial = receipt.responseHash.slice(0, 6).toUpperCase();
   const evidenceUrl = `/api/evidence?${new URLSearchParams({ endpoint: receipt.endpoint, params: query, hash: receipt.responseHash })}`;
   const play = animate && !reduced;
@@ -49,10 +52,14 @@ export function ReceiptDocument({ receipt, display, animate = true }: { receipt:
   const rows: [string, React.ReactNode, boolean?][] = [
     [
       "Source",
-      <span key="s" className="flex items-center gap-2">
-        <Image src="/pulse/logos/coinmarketcap-mark.png" alt="" width={16} height={16} className="size-4 dark:invert" />
-        CoinMarketCap Pro API
-      </span>,
+      cmc ? (
+        <span key="s" className="flex items-center gap-2">
+          <Image src="/pulse/logos/coinmarketcap-mark.png" alt="" width={16} height={16} className="size-4 dark:invert" />
+          CoinMarketCap Pro API
+        </span>
+      ) : (
+        `${receipt.source} (outside CMC; CMC has no quote for the listed share)`
+      ),
     ],
     ["Endpoint", `GET ${receipt.endpoint}`, true],
     ...(query ? ([["Query", query, true]] as [string, string, boolean][]) : []),
@@ -61,7 +68,7 @@ export function ReceiptDocument({ receipt, display, animate = true }: { receipt:
     ...(receipt.identifier && receipt.identifier.type !== "rwa_id"
       ? ([["Identifier", `${receipt.identifier.type} = ${receipt.identifier.value}`, true]] as [string, string, boolean][])
       : []),
-    ["CMC data timestamp", receipt.sourceTimestamp ? formatUtcTime(receipt.sourceTimestamp) : "Not returned", true],
+    [cmc ? "CMC data timestamp" : "Source timestamp", receipt.sourceTimestamp ? formatUtcTime(receipt.sourceTimestamp) : "Not returned", true],
     ["Retrieved by PULSE", formatUtcTime(receipt.retrievedAt), true],
     ["Credit count", receipt.creditCount != null ? String(receipt.creditCount) : "Not returned", true],
   ];
@@ -129,7 +136,7 @@ export function ReceiptDocument({ receipt, display, animate = true }: { receipt:
           <CopyButton text={curl} label="Copy curl command" />
         </div>
         <pre className="mt-2 overflow-x-auto rounded-lg border bg-background p-3 font-mono text-[11px] leading-relaxed">{curl}</pre>
-        {receipt.mode === "live" && (
+        {cmc && receipt.mode === "live" && (
           <a href={evidenceUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-medium underline underline-offset-4">
             Open the exact response PULSE hashed
           </a>
