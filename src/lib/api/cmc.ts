@@ -46,6 +46,8 @@ function baseUrl(): string {
 export interface CmcResult<T> {
   data: T;
   meta: ResponseMeta;
+  /** The full envelope that responseHash fingerprints. */
+  body: CmcEnvelope<T>;
 }
 
 interface FetchOpts {
@@ -143,6 +145,7 @@ export async function cmcGet<T>(
     const served = Date.parse(res.headers.get("date") ?? "");
     return {
       data: body.data,
+      body,
       meta: {
         endpoint,
         params: clean,
@@ -162,13 +165,15 @@ export async function cmcGet<T>(
 
 /** Wrap a fixture payload in the same metadata shape, clearly marked demo. */
 export function demoResult<T>(endpoint: string, params: Record<string, string>, data: T): CmcResult<T> {
+  const body = { data, status: { demo: true } } as CmcEnvelope<T>;
   return {
     data,
+    body,
     meta: {
       endpoint,
       params,
       retrievedAt: new Date().toISOString(),
-      responseHash: responseHash({ data, status: { demo: true } }),
+      responseHash: responseHash(body),
       mode: "demo",
     },
   };

@@ -43,6 +43,7 @@ export function ReceiptDocument({ receipt, display, animate = true }: { receipt:
   const query = new URLSearchParams(receipt.params).toString();
   const curl = `curl -G '${CMC_BASE}${receipt.endpoint}${query ? `?${query}` : ""}' \\\n  -H "X-CMC_PRO_API_KEY: $CMC_API_KEY"`;
   const serial = receipt.responseHash.slice(0, 6).toUpperCase();
+  const evidenceUrl = `/api/evidence?${new URLSearchParams({ endpoint: receipt.endpoint, params: query, hash: receipt.responseHash })}`;
   const play = animate && !reduced;
 
   const rows: [string, React.ReactNode, boolean?][] = [
@@ -128,8 +129,14 @@ export function ReceiptDocument({ receipt, display, animate = true }: { receipt:
           <CopyButton text={curl} label="Copy curl command" />
         </div>
         <pre className="mt-2 overflow-x-auto rounded-lg border bg-background p-3 font-mono text-[11px] leading-relaxed">{curl}</pre>
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Same hash, same response. The fingerprint proves which payload a number came from — not that the market value itself is correct.
+        {receipt.mode === "live" && (
+          <a href={evidenceUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-medium underline underline-offset-4">
+            Open the exact response PULSE hashed
+          </a>
+        )}
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          Recompute sha256 over that response&apos;s canonical JSON to check the fingerprint. A fresh curl returns a new CMC timestamp and therefore a new hash.
+          The fingerprint proves which payload a number came from, not that the market value is correct.
         </p>
       </motion.div>
 

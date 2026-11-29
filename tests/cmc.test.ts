@@ -44,7 +44,7 @@ describe("cmcGet", () => {
 
   it("uses the keyless /public-api prefix only when allowed and no key is set", async () => {
     delete process.env.CMC_API_KEY;
-    const fetch = vi.fn(async (_url: string) => json({ data: {}, status: { error_code: 0 } }));
+    const fetch = vi.fn<(url: string) => Promise<Response>>(async () => json({ data: {}, status: { error_code: 0 } }));
     vi.stubGlobal("fetch", fetch);
     await cmcGet("/v3/fear-and-greed/latest", {}, { revalidate: 60, keyless: true });
     expect(String(fetch.mock.calls[0][0])).toContain("/public-api/v3/fear-and-greed/latest");

@@ -1,0 +1,42 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { cmcGet } from "@/lib/api/cmc";
+import { badRequest, jsonError } from "@/lib/api/http";
+import { ENDPOINTS_USED } from "@/lib/endpoints";
+import { canonicalJson } from "@/lib/receipt";
+
+const KEYLESS = new Set(["/v3/fear-and-greed/latest", "/v1/altcoin-season-index/latest", "/v1/dex/token/pools"]);
+const ALLOWED = new Set<string>(ENDPOINTS_USED.map((e) => e.path));
+
+/**
+ * GET /api/evidence?endpoint=/v5/real-world-assets/quotes/latest&params=rwa_id%3D14%26convert%3DUSD&hash=…
+ *
+ * Returns the exact CMC envelope behind a receipt so anyone can recompute its
+ * fingerprint: sha256(canonicalJson(response)), keys sorted recursively.
+ * Served from the same Next data-cache entry the page used. Once that entry
+ * refreshes, CMC's newer response has a new hash, and `matches` says so.
+ */
+export async function GET(req: NextRequest) {
+  const sp = req.nextUrl.searchParams;
+  const endpoint = sp.get("endpoint") ?? "";
+  const rawParams = sp.get("params") ?? "";
+  if (!ALLOWED.has(endpoint)) return badRequest("endpoint must be one PULSE uses (see /developers)");
+  if (rawParams.length > 512) return badRequest("params too long");
+  const params = Object.fromEntries(new URLSearchParams(rawParams));
+  try {
+    // A long revalidate makes this read the existing cache entry rather than force a refetch.
+    const r = await cmcGet<unknown>(endpoint, params, { revalidate: 86_400, keyless: KEYLESS.has(endpoint) });
+    const expected = sp.get("hash");
+    return NextResponse.json({
+      endpoint,
+      params,
+      retrievedAt: r.meta.retrievedAt,
+      responseHash: r.meta.responseHash,
+      matches: expected ? expected === r.meta.responseHash : null,
+      howToVerify: "sha256 of the canonical JSON of `response` (object keys sorted recursively, undefined dropped). Byte length below.",
+      canonicalBytes: Buffer.byteLength(canonicalJson(r.body)),
+      response: r.body,
+    });
+  } catch (err) {
+    return jsonError(err);
+  }
+}
