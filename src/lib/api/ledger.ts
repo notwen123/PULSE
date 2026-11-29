@@ -20,7 +20,7 @@ async function klineHistory(contracts: { platform: string; address: string }[]):
   const order = ["solana", "ethereum", "bnb", "base", "arbitrum"];
   const c = [...contracts].filter((x) => DEX_PLATFORM[x.platform]).sort((a, b) => order.indexOf(a.platform) - order.indexOf(b.platform))[0];
   if (!c) return null;
-  const r = await cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "4h" }, { revalidate: 21_600, preferKeyless: true });
+  const r = await cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "4h" }, { revalidate: 21_600, keyless: true });
   return { bars: barsFromKline(r.data, 4 * 3_600_000), meta: r.meta };
 }
 const DAYS = 90;
@@ -137,10 +137,11 @@ export interface LedgerBasket {
 }
 
 /**
- * The headline basket: top-ranked stock RWAs, about 28 upstream calls cold
- * (Workers allow 50 per request), then cached for 6 hours as one result.
+ * The headline basket: top-ranked stock RWAs, about 22 upstream calls cold
+ * (Workers allow 50 per request), then cached for a day as one result:
+ * weekends only change weekly, and DEX candles cost 5 credits a call.
  */
-export const getLedgerBasket = unstable_cache(buildLedgerBasket, ["ledger-basket-v3"], { revalidate: 21_600 });
+export const getLedgerBasket = unstable_cache(buildLedgerBasket, ["ledger-basket-v4"], { revalidate: 86_400 });
 
 async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
   const empty = { tokens: 0, weekendWindows: 0, weekendPremiumBps: null, weekendAbsErrorBps: null, beatCloseRate: null };
@@ -152,7 +153,7 @@ async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
     await Promise.allSettled(
       list.rows.flatMap((r) => {
         const a = byId.get(r.rwaId);
-        return a ? [gradeAsset(r.rwaId, a.symbol, a.name, a.tokens, 3, mode)] : [];
+        return a ? [gradeAsset(r.rwaId, a.symbol, a.name, a.tokens, 2, mode)] : [];
       })
     )
   ).flatMap((a) => (a.status === "fulfilled" && a.value.tokens.length ? [a.value] : []));

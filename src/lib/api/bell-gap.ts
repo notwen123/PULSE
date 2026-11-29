@@ -38,7 +38,7 @@ export async function getBellGap(p: Passport): Promise<BellGap | null> {
   if (!token) return null;
   const c = token.contracts.find((x) => x.platform === "solana") ?? token.contracts.find((x) => DEX_PLATFORM[x.platform])!;
   const [k, daily, hourly] = await Promise.all([
-    cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "1h" }, { revalidate: 3600, preferKeyless: true }).catch(() => null),
+    cmcGet<unknown>(KLINE, { platform: DEX_PLATFORM[c.platform], address: c.address, interval: "1h" }, { revalidate: 21_600, keyless: true }).catch(() => null),
     getDailyBars(p.profile.symbol, "1mo"),
     getHourlyBars(p.profile.symbol),
   ]);
