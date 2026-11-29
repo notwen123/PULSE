@@ -15,7 +15,7 @@
 ![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-63%20passing-2e7d55)
+![Tests](https://img.shields.io/badge/tests-64%20passing-2e7d55)
 ![CMC endpoints](https://img.shields.io/badge/CMC%20endpoints-12-2e7d55)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -38,7 +38,7 @@ PULSE entered Round 1 ([build #49280](https://dorahacks.io/build/49280)) as an i
 | **Verifiable receipts** | `/api/evidence` serves the exact CMC response a receipt hashed, so anyone can recompute the SHA-256; receipt times now come from the response `Date` header, not the cache read | All |
 | **Weekly rhythm** (`/pulse`) | Weekend Tax board, Sunday Bell Call graded at Monday's open (streak = weeks called), and a net "patience saved" counter. No trade button, no points for trading | OHLCV history |
 | **MCP server** | `pre_trade_check`, `market_session`, `door_status`, `reopen_grade` for agents (`npm run mcp`) | via the API |
-| **CI** | Lint, 63 tests and build on every push; a weekly live check of every CMC endpoint when a `CMC_API_KEY` secret is set | All |
+| **CI** | Lint, 64 tests and build on every push; a weekly live check of every CMC endpoint when a `CMC_API_KEY` secret is set | All |
 
 **Outside CMC, said plainly:** CMC has no quote for the listed share, so the reference price and the reopen open come from Yahoo Finance's public chart API. They are labelled *Outside CMC* and never marked verified. See [COMPARISON.md](COMPARISON.md) for how this differs from other RWA entries, and [FEEDBACK.md §9](FEEDBACK.md#9-round-2-afterbell-29-nov-2026) for what the API made hard.
 
