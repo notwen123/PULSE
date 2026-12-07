@@ -93,7 +93,7 @@ export default async function Landing() {
           <Image src="/photos/nyse-night.jpg" alt="The New York Stock Exchange at night, its columns lit, the street empty" fill priority={false} sizes="100vw" className="parallax-photo object-cover object-[50%_35%]" />
           <div className="absolute inset-0 bg-gradient-to-b from-night/30 via-night/55 to-night" aria-hidden />
           <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-10">
-            <h2 className="rise-in display max-w-3xl text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">The bell stops at 4 PM. The tokens don&apos;t.</h2>
+            <h2 className="rise-in display max-w-3xl text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">The bell stops at 4&nbsp;PM. The tokens don&apos;t.</h2>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-night-muted">
               The US stock market is closed for about 135 of the 168 hours in a week. Here is its most recent closure for Tesla, hour by hour. Scroll to watch it unfold.
             </p>
@@ -191,7 +191,7 @@ export default async function Landing() {
               Read the developer guide
             </Link>
           </div>
-          <pre className="overflow-x-auto rounded-[var(--radius-panel)] border border-night-line bg-night-raised p-5 font-mono text-[12.5px] leading-relaxed text-night-text">
+          <pre className="overflow-x-auto rounded-[var(--radius-panel)] border border-night-line bg-night-raised p-5 font-mono whitespace-pre-wrap break-words text-[12.5px] leading-relaxed text-night-text">
             {check
               ? JSON.stringify(
                   { verdict: check.verdict.code, reason: check.verdict.reason, token: check.token.symbol, premium: check.verdict.premium, session: check.session.state, receipts: 3 },
