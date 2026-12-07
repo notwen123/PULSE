@@ -19,13 +19,14 @@ Tokenized stocks trade around the clock. The shares behind them don't: the US ma
 
 ## What it found
 
-Snapshot of **7 Dec 2026, 13:17 UTC**. The live [Reopen Ledger](https://pulse.zen-web.workers.dev/ledger) rebuilds after every US open, so its numbers move.
+Snapshot of **7 Dec 2026, 14:45 UTC**, rebuilt automatically after that morning's US open. The live [Reopen Ledger](https://pulse.zen-web.workers.dev/ledger) rebuilds after every open, so its numbers move.
 
-- Over **14 weekend and holiday closures**, closed-market prices of **12 tokens** on the top six stock RWAs missed the share's next open by a **median 0.73%** (150 graded windows).
-- They still **beat the last close as a forecast 65% of the time**. The weekend price carries information; it just isn't the price until the bell rings.
-- Weekend buyers paid a median **−0.20%** versus the open: no systematic premium, but wide misses in both directions.
-- By issuer, the median miss was **Backed (xStocks) 0.53%**, **bStocks 0.64%**, **Ondo 0.89%**.
-- Tesla, Thanksgiving weekend: the share closed at **$400.00** and reopened at **$415.02**. TSLAx sat **3.89% under** the reopen all weekend, about as wrong as the stale close (3.62%).
+- Over **15 weekend and holiday closures**, closed-market prices of **12 tokens** on six stock RWAs (AAPL, GOOGL, MSFT, NVDA, AMZN, SPCX) missed the share's next open by a **median 0.72%** (160 graded windows).
+- They still **beat the last close as a forecast 64% of the time**. The weekend price carries information; it just isn't the price until the bell rings.
+- Weekend buyers paid a median **−0.26%** versus the open: no systematic premium, but wide misses in both directions.
+- By issuer, over the same weekend windows, the median miss was **Backed (xStocks) 0.66%**, **bStocks 0.69%**, **Ondo 0.76%**.
+- **Tesla, 4 → 7 Dec:** the share closed at **$410.65** and reopened at **$370.61 (−9.75%)**. TSLAx traded between about $404 and $415 all weekend and only fell to $375 at 12:00 UTC Monday, with pre-market. A weekend buyer paid a median **10.2% over** the reopen. This is the case for `Wait for the bell`.
+- **NVIDIA, same closure:** closed **$138.81**, reopened **$129.60 (−6.6%)**. NVDAx sat a median **3.8%** above the reopen against the stale close's 7.1%: the token priced in about half the drop before the bell.
 
 ## What it does
 

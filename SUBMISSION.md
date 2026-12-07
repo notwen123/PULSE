@@ -1,6 +1,6 @@
 # Round 2 submission kit
 
-Paste-ready text for the DoraHacks BUIDL page, the X post and the demo video. Figures are the snapshot of 7 Dec 2026, 13:17 UTC; check the live ledger before posting and update them if they moved.
+Paste-ready text for the DoraHacks BUIDL page, the X post and the demo video. Figures are the snapshot of 7 Dec 2026, 14:45 UTC; check the live ledger before posting and update them if they moved.
 
 ---
 
@@ -35,10 +35,11 @@ Every number has a receipt (endpoint, field, CMC timestamp, fetch time, credits,
 
 ### What it found (7 Dec 2026)
 
-- Over 14 weekend and holiday closures, closed-market prices of 12 tokens on the top six stock RWAs missed the share's next open by a median 0.73% (150 windows).
-- They beat the last close as a forecast 65% of the time: the weekend price carries information, it just isn't the price until the bell.
-- By issuer, the median miss was Backed (xStocks) 0.53%, bStocks 0.64%, Ondo 0.89%.
-- Tesla, Thanksgiving weekend: the share closed at $400.00 and reopened at $415.02. TSLAx sat 3.89% under the reopen all weekend.
+- Over 15 weekend and holiday closures, closed-market prices of 12 tokens on six stock RWAs missed the share's next open by a median 0.72% (160 windows).
+- They beat the last close as a forecast 64% of the time: the weekend price carries information, it just isn't the price until the bell.
+- By issuer, over the same weekend windows, the median miss was Backed (xStocks) 0.66%, bStocks 0.69%, Ondo 0.76%.
+- Tesla, 4 → 7 Dec: the share closed at $410.65 and reopened at $370.61 (−9.75%). TSLAx stayed between about $404 and $415 all weekend and only fell with Monday's pre-market. A weekend buyer paid a median 10.2% over the reopen.
+- NVIDIA, same closure: closed $138.81, reopened $129.60 (−6.6%). NVDAx sat a median 3.8% above the reopen, against the stale close's 7.1%.
 
 ### CoinMarketCap endpoints used
 
@@ -97,7 +98,7 @@ PULSE entered Round 1 as an identity-and-receipts layer (Passports, receipts, an
 >
 > Built AfterBell on the @CoinMarketCap API: before you buy a token like TSLAx, it checks the price against the real share, the market clock and pool depth, with a receipt for every number.
 >
-> Over 14 market closures, weekend token prices missed Monday's open by a median 0.73%.
+> This weekend TSLAx held near $410 while Tesla reopened at $370.61 (−9.75%). Over 15 market closures, weekend token prices missed the next open by a median 0.72%.
 >
 > Live: https://pulse.zen-web.workers.dev
 > BUIDL: (link) · Demo: (link)
@@ -113,8 +114,8 @@ Attach `docs/screenshots/bell-gap.jpg`.
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | Landing hero, live verdict | "Tokenized stocks trade all weekend. The shares behind them don't. AfterBell tells you if a token's price is real before you trade." |
-| 0:15 | Scroll the bell gap | "Thanksgiving weekend: Tesla closed at $400 and reopened at $415. TSLAx sat almost 4% under the reopen the whole time." |
-| 0:40 | Reopen Ledger | "Across 14 closures and 12 tokens, closed-market prices missed the next open by a median 0.73%. They still beat the stale close two times in three." |
+| 0:15 | Scroll the bell gap | "This weekend: Tesla closed Friday at $410 and reopened Monday at $370, down almost 10%. TSLAx sat near $410 the whole weekend and only moved with Monday's pre-market. Anyone who bought it on Saturday paid 10% too much." |
+| 0:40 | Reopen Ledger | "Across 15 closures and 12 tokens, closed-market prices missed the next open by a median 0.72%. They still beat the stale close about two times in three." |
 | 1:05 | Passport → AfterBell: change to $25,000, sell, another token | "One verdict for this token, this side, this size, right now: the session, the share, the pool, the issuer's door." |
 | 1:35 | Click a numbered receipt, then `/api/evidence` | "Every number has a receipt. PULSE serves the exact CoinMarketCap response, so anyone can recompute the hash." |
 | 1:55 | Terminal: `npm run verify`, then the MCP tool in an agent | "One command checks the live site. Agents get the same check over an API and MCP." |
