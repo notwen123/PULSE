@@ -5,8 +5,13 @@ import { describeCmcError } from "@/lib/api/cmc";
 import { formatAgo, formatEt } from "@/lib/format";
 import { ErrorState } from "@/components/state/error-state";
 import { cn } from "@/lib/utils";
+import { SITE, jsonLd } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Reopen Ledger" };
+export const metadata: Metadata = {
+  title: "Reopen Ledger: tokenized stock prices graded against the next open",
+  description: "How far tokenized stock prices drift while the US market is closed: every weekend and holiday price for the top stock RWAs graded against where the share reopened, by token and by issuer.",
+  alternates: { canonical: "/ledger" },
+};
 
 /** Signed premium with a glyph, so direction never depends on colour. */
 const signed = (bps: number | null) => (bps == null ? "—" : `${bps > 0 ? "▲ +" : bps < 0 ? "▼" : ""}${(bps / 100).toFixed(2)}%`);
@@ -22,6 +27,26 @@ export default async function LedgerPage() {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-12 sm:px-6 lg:px-10">
+      {!(result instanceof Error) && result.live && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLd({
+            "@context": "https://schema.org",
+            "@type": "Dataset",
+            name: "PULSE Reopen Ledger",
+            description:
+              "Closed-market (weekend, holiday and overnight) prices of tokenized stocks for the top-ranked stock RWAs, graded against where each listed share opened next: median premium, median miss and share of windows where the token beat the last close, by token and issuer.",
+            url: `${SITE.url}/ledger`,
+            creator: { "@type": "Organization", name: SITE.name, url: SITE.url },
+            license: "https://opensource.org/licenses/MIT",
+            isAccessibleForFree: true,
+            dateModified: result.builtAt,
+            temporalCoverage: "P90D",
+            variableMeasured: ["median premium vs next open (bps)", "median absolute miss (bps)", "beat-the-last-close rate"],
+            distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE.url}/api/ledger` }],
+          })}
+        />
+      )}
       <header className="flex max-w-3xl flex-col gap-5">
         <h1 className="display text-4xl leading-[1.05] sm:text-6xl">Only the reopen can grade a closed-market price.</h1>
         <p className="text-[17px] leading-relaxed text-muted-foreground">

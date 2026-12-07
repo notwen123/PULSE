@@ -5,7 +5,7 @@ import type { LedgerBasket } from "@/lib/api/ledger";
 import { formatAgo, formatEt } from "@/lib/format";
 import { useJson } from "@/lib/use-json";
 
-/** "Weekend Tax": the three tokens furthest from the Monday reopen last weekend. */
+/** "Weekend Gap": the three tokens whose closed-market price sat furthest from the next open last weekend. */
 export function WeekendTax() {
   const basket = useJson<LedgerBasket>("/api/ledger");
   if (basket === null) return <div className="h-56 animate-pulse rounded-[var(--radius-panel)] border bg-paper" aria-busy />;
@@ -22,7 +22,7 @@ export function WeekendTax() {
   return (
     <div className="flex flex-col gap-4 rounded-[var(--radius-panel)] border bg-paper p-6 sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-semibold">Weekend Tax</h3>
+        <h3 className="text-lg font-semibold">Weekend Gap</h3>
         <p className="text-[13px] text-muted-foreground">Graded at the reopen, {week ? formatEt(week) : ""}</p>
       </div>
       <ol className="rows -mx-3">
@@ -39,7 +39,7 @@ export function WeekendTax() {
         ))}
       </ol>
       <p className="text-[13px] text-muted-foreground">
-        The median weekend token price (CMC) against the Monday open of the share (outside CMC). Above zero means weekend buyers overpaid.{" "}
+        The median weekend token price (CMC) against the share&apos;s next open (outside CMC). Above zero, weekend buyers paid more than the open; below zero, less.{" "}
         <Link href="/ledger" className="font-medium text-action hover:underline">
           Full ledger
         </Link>

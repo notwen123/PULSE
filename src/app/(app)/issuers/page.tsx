@@ -6,7 +6,11 @@ import { listIssuers } from "@/lib/api/rwa";
 import { DataModeBadge } from "@/components/data-mode-badge";
 import { ErrorState } from "@/components/state/error-state";
 
-export const metadata: Metadata = { title: "Issuers" };
+export const metadata: Metadata = {
+  title: "Tokenized stock issuers",
+  description: "The issuers minting tokenized stocks and other real-world assets, as tracked by CoinMarketCap.",
+  alternates: { canonical: "/issuers" },
+};
 
 export default async function IssuersPage() {
   const result = await listIssuers().catch((e: unknown) => e as Error);

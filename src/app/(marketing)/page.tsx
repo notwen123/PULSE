@@ -27,6 +27,26 @@ async function loadFeatured(): Promise<{ p: Passport; check: PreTradeAnswer | nu
   }
 }
 
+const FAQ = [
+  [
+    "What is PULSE?",
+    "PULSE is a free pre-trade checker for tokenized stocks. Before you buy or sell a token such as TSLAx or AAPLon, its AfterBell check compares the token's price with the listed share and the US market session, estimates how far your order would move its deepest pool, and shows what the token legally is. Every number links to the CoinMarketCap API response it came from.",
+  ],
+  [
+    "Is a tokenized stock's weekend price real?",
+    "Not until the US market reopens. Tokenized stocks trade around the clock but the shares behind them don't, so for about 135 of the 168 hours in a week nothing live can confirm a token's price. The Reopen Ledger grades every closed-market price for the top stock RWAs against where the share actually opened next.",
+  ],
+  [
+    "Where does the data come from?",
+    "Token prices, tokens, issuers and DEX pools come from the CoinMarketCap Pro API. The listed share's price comes from outside CMC and is labelled that way. Issuer terms come from each issuer's own documents, with the date they were checked.",
+  ],
+  [
+    "Can an AI agent use it?",
+    "Yes. There is a JSON API with an OpenAPI 3.1 description, an llms.txt guide, and an MCP server with four tools: pre-trade check, market session, issuer door and reopen grade. The API key stays on PULSE's server.",
+  ],
+  ["Is this investment advice?", "No. PULSE checks data and says where it came from. It never recommends a trade and never places one."],
+] as const;
+
 const CHECKS = [
   ["The session", "Is the US market open? When it isn't, nothing live can confirm a token's price, so the check widens its band and says so."],
   ["The share", "The listed share's live price, or its last after-hours print. A token is measured against it, not against other tokens."],
@@ -131,13 +151,31 @@ export default async function Landing() {
         <div className="flex flex-col gap-4">
           <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Your week, graded at the reopen.</h2>
           <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
-            Pulse shows what last weekend cost token buyers, lets you call Monday&apos;s open, and counts what waiting saved you. It rewards checking, never trading.
+            Pulse shows how far last weekend&apos;s token prices sat from the open, lets you call Monday&apos;s open, and counts what waiting saved you. It rewards checking, never trading.
           </p>
           <Link href="/pulse" className="mt-2 self-start press rounded-full bg-action px-5 py-2.5 text-sm font-medium text-action-foreground">
             Open Pulse
           </Link>
         </div>
         <WeekendTax />
+      </section>
+
+      {/* Questions people (and assistants) ask */}
+      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:px-10">
+        <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Questions, answered plainly.</h2>
+        <div className="rows flex flex-col gap-1">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="group py-4 open:pb-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+                {q}
+                <span className="text-xl text-muted-foreground transition-transform group-open:rotate-45" aria-hidden>
+                  +
+                </span>
+              </summary>
+              <p className="measure mt-3 text-[15px] leading-relaxed text-muted-foreground">{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       {/* For agents */}

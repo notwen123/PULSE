@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { ENDPOINTS_USED } from "@/lib/endpoints";
 import { TryVerify } from "@/components/developers/try-verify";
 
-export const metadata: Metadata = { title: "Evidence API" };
+export const metadata: Metadata = {
+  title: "API and MCP for agents",
+  description: "JSON API, OpenAPI 3.1, llms.txt and an MCP server for the AfterBell pre-trade check on tokenized stocks. Every answer carries its CoinMarketCap receipt.",
+  alternates: { canonical: "/developers" },
+};
 
 const RESPONSE = `{
   "query": "rwa-quote",
@@ -58,6 +62,12 @@ export default function DevelopersPage() {
           <code className="font-mono">reopen_grade</code>. A thin stdio client over this API, so the CMC key never reaches the agent.
         </p>
         <pre className="overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-[12px]">claude mcp add pulse -e PULSE_URL=https://pulse.zen-web.workers.dev -- node mcp/server.mjs</pre>
+        <p className="text-sm text-muted-foreground">
+          Machine-readable docs:{" "}
+          <a href="/llms.txt" className="font-medium text-action hover:underline">llms.txt</a>,{" "}
+          <a href="/llms-full.txt" className="font-medium text-action hover:underline">llms-full.txt</a> and{" "}
+          <a href="/openapi.json" className="font-medium text-action hover:underline">OpenAPI 3.1</a>. All three are generated from one catalog, so they always agree.
+        </p>
       </section>
 
       <section className="flex flex-col gap-4">

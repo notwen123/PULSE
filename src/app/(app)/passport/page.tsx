@@ -6,7 +6,11 @@ import { ArrowRight } from "lucide-react";
 import { RwaSearch } from "@/components/rwa/rwa-search";
 import { RecentAssets } from "@/components/rwa/recent-assets";
 
-export const metadata: Metadata = { title: "Explore" };
+export const metadata: Metadata = {
+  title: "Find a tokenized asset",
+  description: "Search any ticker or company to see every token, issuer and chain behind it, and check a trade before you make it.",
+  alternates: { canonical: "/passport" },
+};
 
 const STEPS = [
   ["Search", "Ticker or name, resolved through CMC’s RWA ID Map at zero credits."],

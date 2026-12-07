@@ -24,6 +24,7 @@ import { AboutAsset } from "@/components/rwa/about-asset";
 import { AfterBellPanel } from "@/components/rwa/afterbell-panel";
 import { SessionClock } from "@/components/session-clock";
 import { cn } from "@/lib/utils";
+import { SITE, jsonLd } from "@/lib/site";
 
 type Props = { params: Promise<{ rwaId: string }>; searchParams: Promise<{ token?: string }> };
 
@@ -42,7 +43,16 @@ async function load(rwaId: number): Promise<{ passport: Passport } | { error: un
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const id = parseId((await params).rwaId);
-  return { title: id ? `RWA Passport #${id}` : "RWA Passport" };
+  if (!id) return { title: "RWA Passport" };
+  const p = await getPassport(id, "usd").catch(() => null);
+  const name = p ? `${p.profile.name} (${p.profile.symbol})` : `RWA #${id}`;
+  return {
+    title: `${name}: tokens, issuers and a pre-trade check`,
+    description: p
+      ? `${p.tokens.length} tokens track ${p.profile.name} on ${p.chains.length} chains. Check any of them against the ${p.profile.symbol} share, the US session and pool depth before you trade, with CoinMarketCap receipts.`
+      : undefined,
+    alternates: { canonical: `/passport/${id}` },
+  };
 }
 
 function Section({ id, title, lede, children }: { id?: string; title: string; lede?: React.ReactNode; children: React.ReactNode }) {
@@ -93,6 +103,17 @@ export default async function PassportPage({ params, searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-20 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
       <RecordView asset={asset} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Assets", item: `${SITE.url}/passport` },
+            { "@type": "ListItem", position: 2, name: profile.name, item: `${SITE.url}/passport/${profile.rwaId}` },
+          ],
+        })}
+      />
 
       <header className="flex flex-col gap-8">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">

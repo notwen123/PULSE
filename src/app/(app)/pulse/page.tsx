@@ -13,7 +13,11 @@ import { PatienceSaved } from "@/components/pulse/patience-saved";
 import { WeekendTax } from "@/components/pulse/weekend-tax";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Pulse" };
+export const metadata: Metadata = {
+  title: "Pulse: your tokenized-stock week",
+  description: "What last weekend cost tokenized-stock buyers, a Monday-open forecast, what waiting saved you, and market context with receipts.",
+  alternates: { canonical: "/pulse" },
+};
 
 /** A thin 0–100 scale with a single ink marker. */
 function Scale({ value, left, right }: { value: number; left: string; right: string }) {
@@ -145,7 +149,7 @@ export default async function PulsePage() {
           <Greeting />.
         </h1>
         <p className="max-w-lg text-[15px] text-muted-foreground">
-          The tokenized-stock week: what last weekend cost buyers, your call for Monday&apos;s open, and what waiting saved you. Then the wider market.
+          The tokenized-stock week: how far last weekend&apos;s token prices sat from the open, your call for Monday&apos;s open, and what waiting saved you. Then the wider market.
         </p>
         <ExplorerProgress />
       </header>

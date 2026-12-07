@@ -8,7 +8,11 @@ import { DataModeBadge } from "@/components/data-mode-badge";
 import { ErrorState } from "@/components/state/error-state";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "All RWAs" };
+export const metadata: Metadata = {
+  title: "All tokenized real-world assets",
+  description: "Every real-world asset CoinMarketCap tracks, ranked, with its tokenized price, market cap and number of tokens.",
+  alternates: { canonical: "/assets" },
+};
 
 const TYPES = ["stock", "commodity", "currency", "government_security", "etf", "real_estate"] as const;
 
