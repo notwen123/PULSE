@@ -29,7 +29,7 @@ function Premium({ price, refPrice }: { price: number | null; refPrice: number |
 export function TokenTable({ tokens, refPrice, rwaId, checkable }: { tokens: TokenRepresentation[]; refPrice: number | null; rwaId: number; checkable: boolean }) {
   const rows = [...tokens].sort((a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1));
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-panel)] border bg-paper p-2">
+    <div className="relative overflow-x-auto rounded-[var(--radius-panel)] border bg-paper p-2">
       <table className="rows-table w-full min-w-[760px] border-separate border-spacing-0 text-sm">
         <thead>
           <tr className="text-left text-[13px] text-muted-foreground">

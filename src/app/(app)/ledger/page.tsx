@@ -114,7 +114,7 @@ export default async function LedgerPage() {
                   </Link>
                   <span className="text-[13px] text-muted-foreground">{a.sessions} share sessions</span>
                 </div>
-                <div className="overflow-x-auto rounded-[var(--radius-panel)] border bg-paper p-2">
+                <div className="relative overflow-x-auto rounded-[var(--radius-panel)] border bg-paper p-2">
                   <table className="rows-table w-full min-w-[680px] border-separate border-spacing-0 text-sm">
                     <thead className="text-left text-[13px] text-muted-foreground">
                       <tr className="">
