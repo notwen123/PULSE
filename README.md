@@ -392,6 +392,22 @@ Live at **https://pulse.zen-web.workers.dev**. PULSE runs on Workers through the
 
 ---
 
+## 🩺 Operations: how the data stays fresh
+
+PULSE follows a precompute-and-serve pattern, so no visitor ever waits on a cold rebuild or sees an unlabelled stale number.
+
+| Data | How it's produced | Freshness target |
+|---|---|---|
+| AfterBell check, Passport, token prices | Live per request, CMC responses cached for their documented update windows (60 s quotes, 15 min metadata) | Minutes; every receipt shows CMC's timestamp and when PULSE fetched it |
+| Reopen Ledger, bell-gap chart | Snapshots in Workers KV, rebuilt by a Cloudflare Cron Trigger at 14:45 UTC each weekday, right after the US open makes the last closure gradable (`worker.ts`, `/api/cron/refresh`) | Built after the most recent scheduled run (`src/lib/freshness.ts`) |
+
+- **Last known good:** readers always get the latest snapshot with its build time ("Updated 3 hours ago"). If a scheduled run fails, the next reader triggers a background rebuild; an upstream outage means older, labelled data, never an error page.
+- **Health:** `GET /api/health` returns 200 only when every snapshot meets its target (503 otherwise).
+- **Monitoring:** `.github/workflows/health.yml` checks it 45 minutes after each refresh and every 6 hours; a failure emails the repo owner.
+- **Budget:** one cron (of 5 on the Workers free plan); each job runs in its own invocation (own 50-subrequest budget). About 80 CMC credits per weekday.
+
+---
+
 ## 🎬 Demo flow (90 seconds)
 
 1. Open **`/`** and see the live Tesla Passport preview: RWA #14, the verified price, all 9 tokens.

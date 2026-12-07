@@ -46,6 +46,18 @@ export function formatEt(iso: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? NA : `${etFmt.format(d)} ET`;
 }
 
+/** "just now", "12 minutes ago", "3 hours ago", "2 days ago". */
+export function formatAgo(iso: string | null | undefined, now: Date = new Date()): string {
+  if (!iso) return NA;
+  const mins = Math.max(0, Math.round((now.getTime() - Date.parse(iso)) / 60_000));
+  if (!Number.isFinite(mins)) return NA;
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"} ago`;
+  const h = Math.round(mins / 60);
+  if (h < 48) return `${h} hour${h === 1 ? "" : "s"} ago`;
+  return `${Math.round(h / 24)} days ago`;
+}
+
 export const ASSET_TYPE_LABEL: Record<string, string> = {
   stock: "Stock",
   commodity: "Commodity",

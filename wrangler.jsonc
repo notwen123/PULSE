@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pulse",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   // esbuild's keepNames injects __name() into inline scripts (next-themes), which throws in the browser.
   "keep_names": false,
   "compatibility_date": "2026-11-01",
@@ -11,6 +11,8 @@
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "3b2ab80d9e0247ac8b23ce60ae475a7d" }],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "pulse" }],
   "vars": { "SITE_URL": "https://pulse.zen-web.workers.dev" },
+  // Rebuild the ledger and bell-gap snapshots after each US open (src/lib/freshness.ts). CRON_SECRET is a secret.
+  "triggers": { "crons": ["45 14 * * 1-5"] },
   "observability": { "enabled": true }
   // CMC_API_KEY is a secret: `npx wrangler secret put CMC_API_KEY` (never in this file).
 }

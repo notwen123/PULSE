@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { BellGap } from "@/lib/api/bell-gap";
 import type { LedgerBasket } from "@/lib/api/ledger";
+import { formatAgo } from "@/lib/format";
 import { useJson } from "@/lib/use-json";
 import { BellGapChart } from "./bell-gap";
 
@@ -33,6 +34,9 @@ export function AfterTheBell({ rwaId }: { rwaId: number }) {
             <Link href="/ledger" className="self-start rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
               See every window
             </Link>
+            <p className="text-[13px] text-night-muted">
+              Updated {formatAgo(b.builtAt ?? b.generatedAt)}. Rebuilt after every US market open{b.fresh === false ? "; today's update is running now" : ""}.
+            </p>
           </div>
           <div>
             <p className="text-sm text-night-muted">Median miss against the reopen, by issuer</p>

@@ -81,3 +81,15 @@ describe("parseAbout", () => {
     expect(parseAbout(null)).toEqual([]);
   });
 });
+
+describe("formatAgo", async () => {
+  const { formatAgo } = await import("@/lib/format");
+  it("reads like a person would say it", () => {
+    const now = new Date("2026-12-07T15:00:00Z");
+    expect(formatAgo("2026-12-07T15:00:20Z", now)).toBe("just now");
+    expect(formatAgo("2026-12-07T14:48:00Z", now)).toBe("12 minutes ago");
+    expect(formatAgo("2026-12-07T12:00:00Z", now)).toBe("3 hours ago");
+    expect(formatAgo("2026-12-04T14:46:00Z", now)).toBe("3 days ago");
+    expect(formatAgo(null, now)).toBe("—");
+  });
+});

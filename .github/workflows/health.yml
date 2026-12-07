@@ -1,0 +1,25 @@
+name: Health
+# Fails (and GitHub emails the repo owner) when the live snapshots miss their
+# freshness target or the site is down. See /api/health and src/lib/freshness.ts.
+on:
+  schedule:
+    - cron: "30 15 * * 1-5" # 45 min after the weekday refresh
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check /api/health
+        run: |
+          body=$(curl -sS --max-time 60 -w '\n%{http_code}' https://pulse.zen-web.workers.dev/api/health)
+          code=$(echo "$body" | tail -n1)
+          echo "$body" | head -n -1
+          test "$code" = "200"
+      - name: Check the pages people land on
+        run: |
+          for p in / /passport/14 /ledger /pulse; do
+            code=$(curl -s -o /dev/null --max-time 60 -w '%{http_code}' "https://pulse.zen-web.workers.dev$p")
+            echo "$code $p"; test "$code" = "200"
+          done

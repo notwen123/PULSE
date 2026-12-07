@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLedgerBasket } from "@/lib/api/ledger";
 import { describeCmcError } from "@/lib/api/cmc";
-import { formatEt } from "@/lib/format";
+import { formatAgo, formatEt } from "@/lib/format";
 import { ErrorState } from "@/components/state/error-state";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +57,8 @@ export default async function LedgerPage() {
               ))}
             </dl>
             <p className="text-[13px] text-night-muted">
-              Measured {formatEt(result.generatedAt)} on the top-ranked stock RWAs. Token history comes from CMC; the next open comes from the listed share, outside CMC.
+              Built {formatEt(result.builtAt)} ({formatAgo(result.builtAt)}) on the top-ranked stock RWAs, and rebuilt after every US market open
+              {result.fresh ? "" : "; today's update is running now"}. Token history comes from CMC; the next open comes from the listed share, outside CMC.
               Each token&apos;s history call links to its receipt below.
             </p>
           </section>

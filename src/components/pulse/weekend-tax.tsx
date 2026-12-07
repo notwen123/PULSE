@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { LedgerBasket } from "@/lib/api/ledger";
-import { formatEt } from "@/lib/format";
+import { formatAgo, formatEt } from "@/lib/format";
 import { useJson } from "@/lib/use-json";
 
 /** "Weekend Tax": the three tokens furthest from the Monday reopen last weekend. */
@@ -43,6 +43,7 @@ export function WeekendTax() {
         <Link href="/ledger" className="font-medium text-action hover:underline">
           Full ledger
         </Link>
+        . Updated {formatAgo(basket.builtAt ?? basket.generatedAt)}.
       </p>
     </div>
   );

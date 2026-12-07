@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getBellGap } from "@/lib/api/bell-gap";
+import { serveSnapshot } from "@/lib/api/snapshot";
 import { badRequest, jsonError, parseRwaIds } from "@/lib/api/http";
 import { getPassport } from "@/lib/api/rwa";
 
@@ -8,8 +9,10 @@ export async function GET(req: NextRequest) {
   const ids = parseRwaIds(req.nextUrl.searchParams.get("rwa_id"), 1);
   if (!ids) return badRequest("rwa_id must be a single positive integer");
   try {
-    const g = await getBellGap(await getPassport(ids[0], "usd"));
-    return g ? NextResponse.json(g) : NextResponse.json({ error: { kind: "not_found", title: "No completed weekend with token history" } }, { status: 404 });
+    const s = await serveSnapshot(`bell-gap:${ids[0]}`, async () => getBellGap(await getPassport(ids[0], "usd")));
+    return s
+      ? NextResponse.json({ ...s.data, builtAt: s.builtAt, fresh: s.fresh })
+      : NextResponse.json({ error: { kind: "not_found", title: "No completed weekend with token history" } }, { status: 404 });
   } catch (err) {
     return jsonError(err);
   }

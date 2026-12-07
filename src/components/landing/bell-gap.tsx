@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import type { BellGap } from "@/lib/api/bell-gap";
-import { formatEt, formatMoney } from "@/lib/format";
+import { formatAgo, formatEt, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const W = 960;
@@ -187,6 +187,7 @@ export function BellGapChart({ g }: { g: BellGap }) {
               </span>
               <span>
                 {formatEt(g.from)} to {formatEt(g.to)}
+                {g.builtAt ? `. Updated ${formatAgo(g.builtAt)}` : ""}
               </span>
             </figcaption>
           </figure>

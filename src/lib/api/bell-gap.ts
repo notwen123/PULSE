@@ -9,6 +9,8 @@ import { getDailyBars, getHourlyBars } from "./reference";
 const DEX_PLATFORM: Record<string, string> = { solana: "solana", ethereum: "ethereum", bnb: "bsc", base: "base", arbitrum: "arbitrum" };
 
 export interface BellGap {
+  builtAt?: string;
+  fresh?: boolean;
   symbol: string;
   token: { symbol: string; issuer: string | null };
   /** Chart window: from the Friday open to the Monday close. */

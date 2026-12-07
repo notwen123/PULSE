@@ -5,6 +5,7 @@ import { barsFromKline } from "@/lib/ledger";
 import { CmcError, cmcGet, hasCmcKey } from "./cmc";
 import { getDailyBars } from "./reference";
 import { unstable_cache } from "next/cache";
+import { serveSnapshot } from "./snapshot";
 import { getPassport, listRwas, tokensFor } from "./rwa";
 import type { TokenRepresentation } from "@/lib/types";
 
@@ -127,6 +128,9 @@ async function buildAssetLedger(rwaId: number, maxTokens = 4): Promise<AssetLedg
 }
 
 export interface LedgerBasket {
+  /** When the served snapshot was built, and whether it met its freshness target (set when served). */
+  builtAt?: string;
+  fresh?: boolean;
   live: boolean;
   assets: AssetLedger[];
   headline: {
@@ -144,13 +148,18 @@ export interface LedgerBasket {
 }
 
 /**
- * The headline basket: top-ranked stock RWAs, about 22 upstream calls cold
- * (Workers allow 50 per request), then cached for a day as one result:
- * weekends only change weekly, and DEX candles cost 5 credits a call.
+ * The headline basket: top-ranked stock RWAs. About 22 upstream calls
+ * (Workers allow 50 per invocation) and ~80 CMC credits, so it is built by the
+ * scheduled refresh after each US open and served as a snapshot.
  */
-export const getLedgerBasket = unstable_cache(buildLedgerBasket, ["ledger-basket-v5"], { revalidate: 86_400 });
+export const LEDGER_SNAPSHOT = "ledger-basket";
+export async function getLedgerBasket(): Promise<LedgerBasket & { builtAt: string; fresh: boolean }> {
+  const s = await serveSnapshot(LEDGER_SNAPSHOT, () => buildLedgerBasket());
+  if (!s) throw new CmcError("unavailable", "Ledger snapshot unavailable", KLINE);
+  return { ...s.data, builtAt: s.builtAt, fresh: s.fresh };
+}
 
-async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
+export async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
   const empty = { tokens: 0, weekendWindows: 0, weekendPremiumBps: null, weekendAbsErrorBps: null, beatCloseRate: null };
   if (!hasCmcKey()) return { live: false, assets: [], headline: empty, byIssuer: [], generatedAt: new Date().toISOString() };
   const list = await listRwas({ currency: "usd", assetType: "stock", limit: size });
