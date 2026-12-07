@@ -1,6 +1,6 @@
 # Round 2 submission kit
 
-Paste-ready text for the DoraHacks BUIDL page, the X post and the demo video. Figures are the snapshot of 7 Dec 2026, 14:45 UTC; check the live ledger before posting and update them if they moved.
+Paste-ready text for the DoraHacks BUIDL page, the X post and the demo video. Figures are the snapshot of 7 Dec 2026, 16:02 UTC; check the live ledger before posting and update them if they moved.
 
 ---
 
@@ -25,7 +25,7 @@ Tokenized stocks trade around the clock. The shares behind them don't: the US ma
 
 ### What it does
 
-AfterBell is a pre-trade check. Pick a token, buy or sell, and an amount. It returns one verdict (`Fair now`, `Wait for the bell`, `Switch wrapper`, `Too thin for this size`, `Not what the name says`, `Off fair price now` or `No price`), with the evidence underneath:
+AfterBell is a pre-trade check. Pick a token, buy or sell, and an amount. It returns one verdict (`Fair now`, `Wait for the bell`, `Switch wrapper`, `Thin at this size`, `Not what the name says`, `Off fair price now` or `No price`), with the evidence underneath:
 - the US market session, from the NYSE calendar;
 - the token against the listed share;
 - the price impact of your order across the token's three deepest DEX pools;
@@ -35,11 +35,12 @@ Every number has a receipt (endpoint, field, CMC timestamp, fetch time, credits,
 
 ### What it found (7 Dec 2026)
 
-- Over 15 weekend and holiday closures, closed-market prices of 12 tokens on six stock RWAs missed the share's next open by a median 0.72% (160 windows).
-- They beat the last close as a forecast 64% of the time: the weekend price carries information, it just isn't the price until the bell.
-- By issuer, over the same weekend windows, the median miss was Backed (xStocks) 0.66%, bStocks 0.69%, Ondo 0.76%.
-- Tesla, 4 → 7 Dec: the share closed at $410.65 and reopened at $370.61 (−9.75%). TSLAx stayed between about $404 and $415 all weekend and only fell with Monday's pre-market. A weekend buyer paid a median 10.2% over the reopen.
-- NVIDIA, same closure: closed $138.81, reopened $129.60 (−6.6%). NVDAx sat a median 3.8% above the reopen, against the stale close's 7.1%.
+- Over 15 weekend and holiday closures, closed-market prices of 14 tokens on seven stock RWAs missed the share's next open by a median 0.91% (190 windows). Only prices from hours the share can't trade are graded.
+- They beat the last close as a forecast 61% of the time: the weekend price carries information, it just isn't the price until the bell.
+- By issuer: Backed (xStocks) 0.80%, bStocks 0.80%, Ondo 1.04%, over different stocks and window counts, so not a ranking.
+- Tesla, 4 → 7 Dec: the share closed at $410.65 and reopened at $370.61 (−9.75%). TSLAx traded between $402.63 and $414.68 while the market was shut and only fell with Monday's pre-market. A weekend buyer paid a median 10.2% over the reopen.
+- NVIDIA, same closure: closed $138.81, reopened $129.60 (−6.6%). NVDAx sat a median 3.9% above the reopen, against the stale close's 7.1%.
+- The ledger sets the verdict's band: for Tesla, ±3.8% on weekends (covered 82% of 28 graded windows) and ±1.5% overnight (80% of 92), instead of a fixed ±2%.
 
 ### CoinMarketCap endpoints used
 
@@ -51,9 +52,9 @@ Every number has a receipt (endpoint, field, CMC timestamp, fetch time, credits,
 | `/v5/real-world-assets/assets/list` | All RWAs, the ledger basket | 1 |
 | `/v5/real-world-assets/issuers/list`, `/issuers` | Issuers and their tokens | 1 |
 | `/v2/cryptocurrency/info` | Chains and contract addresses | 1 |
-| `/v1/dex/token/pools` (new) | Exit depth and pool freshness | 1 |
+| `/v1/dex/token/pools` (new) | Exit depth and pool freshness | 0 (keyless) |
 | `/v1/k-line/candles` (new) | Closed-market token history | 5 |
-| `/v2/cryptocurrency/ohlcv/historical` (new) | Preferred history source when the plan allows | — |
+| `/v2/cryptocurrency/ohlcv/historical` (new) | Attempted: plan error on Basic, so k-line candles are used | — |
 | `/v1/global-metrics/quotes/latest`, `/v3/fear-and-greed/latest`, `/v1/altcoin-season-index/latest` | Market context | 1 each |
 
 ### Evidence of a real API call: code and response
@@ -98,7 +99,7 @@ PULSE entered Round 1 as an identity-and-receipts layer (Passports, receipts, an
 >
 > Built AfterBell on the @CoinMarketCap API: before you buy a token like TSLAx, it checks the price against the real share, the market clock and pool depth, with a receipt for every number.
 >
-> This weekend TSLAx held near $410 while Tesla reopened at $370.61 (−9.75%). Over 15 market closures, weekend token prices missed the next open by a median 0.72%.
+> This weekend TSLAx held near $410 while Tesla reopened at $370.61 (−9.75%). Over 15 market closures, closed-market token prices missed the next open by a median 0.91%.
 >
 > Live: https://pulse.zen-web.workers.dev
 > BUIDL: (link) · Demo: (link)
@@ -115,7 +116,7 @@ Attach `docs/screenshots/bell-gap.jpg`.
 |---|---|---|
 | 0:00 | Landing hero, live verdict | "Tokenized stocks trade all weekend. The shares behind them don't. AfterBell tells you if a token's price is real before you trade." |
 | 0:15 | Scroll the bell gap | "This weekend: Tesla closed Friday at $410 and reopened Monday at $370, down almost 10%. TSLAx sat near $410 the whole weekend and only moved with Monday's pre-market. Anyone who bought it on Saturday paid 10% too much." |
-| 0:40 | Reopen Ledger | "Across 15 closures and 12 tokens, closed-market prices missed the next open by a median 0.72%. They still beat the stale close about two times in three." |
+| 0:40 | Reopen Ledger | "Across 15 closures and 14 tokens, closed-market prices missed the next open by a median 0.91%. They still beat the stale close six times in ten, and the check uses each stock's own history to set how far is too far." |
 | 1:05 | Passport → AfterBell: change to $25,000, sell, another token | "One verdict for this token, this side, this size, right now: the session, the share, the pool, the issuer's door." |
 | 1:35 | Click a numbered receipt, then `/api/evidence` | "Every number has a receipt. PULSE serves the exact CoinMarketCap response, so anyone can recompute the hash." |
 | 1:55 | Terminal: `npm run verify`, then the MCP tool in an agent | "One command checks the live site. Agents get the same check over an API and MCP." |

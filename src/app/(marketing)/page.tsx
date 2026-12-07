@@ -113,7 +113,7 @@ export default async function Landing() {
         <div className="flex flex-col gap-4">
           <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Four checks, one answer.</h2>
           <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
-            Pick a token, buy or sell, and an amount. AfterBell returns one verdict, from &ldquo;Fair now&rdquo; to &ldquo;Too thin for this size&rdquo;, with the evidence
+            Pick a token, buy or sell, and an amount. AfterBell returns one verdict, from &ldquo;Fair now&rdquo; to &ldquo;Thin at this size&rdquo;, with the evidence
             underneath.
           </p>
         </div>

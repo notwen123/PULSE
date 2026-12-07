@@ -19,20 +19,21 @@ Tokenized stocks trade around the clock. The shares behind them don't: the US ma
 
 ## What it found
 
-Snapshot of **7 Dec 2026, 14:45 UTC**, rebuilt automatically after that morning's US open. The live [Reopen Ledger](https://pulse.zen-web.workers.dev/ledger) rebuilds after every open, so its numbers move.
+Snapshot of **7 Dec 2026, 16:02 UTC**. The live [Reopen Ledger](https://pulse.zen-web.workers.dev/ledger) rebuilds after every US open, so its numbers move. Only prices printed while the share can't trade at all (overnight, weekends, holidays) are graded; pre-market and after-hours prices are left out because the share itself is trading then.
 
-- Over **15 weekend and holiday closures**, closed-market prices of **12 tokens** on six stock RWAs (AAPL, GOOGL, MSFT, NVDA, AMZN, SPCX) missed the share's next open by a **median 0.72%** (160 graded windows).
-- They still **beat the last close as a forecast 64% of the time**. The weekend price carries information; it just isn't the price until the bell rings.
-- Weekend buyers paid a median **−0.26%** versus the open: no systematic premium, but wide misses in both directions.
-- By issuer, over the same weekend windows, the median miss was **Backed (xStocks) 0.66%**, **bStocks 0.69%**, **Ondo 0.76%**.
-- **Tesla, 4 → 7 Dec:** the share closed at **$410.65** and reopened at **$370.61 (−9.75%)**. TSLAx traded between about $404 and $415 all weekend and only fell to $375 at 12:00 UTC Monday, with pre-market. A weekend buyer paid a median **10.2% over** the reopen. This is the case for `Wait for the bell`.
-- **NVIDIA, same closure:** closed **$138.81**, reopened **$129.60 (−6.6%)**. NVDAx sat a median **3.8%** above the reopen against the stale close's 7.1%: the token priced in about half the drop before the bell.
+- Over **15 weekend and holiday closures**, closed-market prices of **14 tokens** on seven stock RWAs (the top six by CMC rank on the build day, AAPL, GOOGL, MSFT, NVDA, AMZN, TSM, plus Tesla) missed the share's next open by a **median 0.91%** (190 graded windows).
+- They still **beat the last close as a forecast 61% of the time**. The weekend price carries information; it just isn't the price until the bell rings.
+- Weekend buyers paid a median **−0.28%** versus the open: no systematic premium, but wide misses in both directions.
+- By issuer, over the same windows: **Backed (xStocks) 0.80%**, **bStocks 0.80%**, **Ondo 1.04%**. These cover different stocks and window counts, so treat the gaps as noise, not a ranking.
+- **Tesla, 4 → 7 Dec:** the share closed at **$410.65** and reopened at **$370.61 (−9.75%)**. TSLAx traded between **$402.63 and $414.68** while the market was shut, and only fell to $375 with Monday's pre-market. A weekend buyer paid a median **10.2% over** the reopen. This is the case for `Wait for the bell`.
+- **NVIDIA, same closure:** closed **$138.81**, reopened **$129.60 (−6.6%)**. NVDAx sat a median **3.9%** above the reopen against the stale close's 7.1%: the token priced in about half the drop before the bell.
+- **The ledger sets the verdict's band.** For Tesla, ±3.8% covered 82% of its 28 graded weekend windows and ±1.5% covered 80% of its 92 overnight windows, so the check uses those bands instead of a fixed ±2%.
 
 ## What it does
 
 | | |
 |---|---|
-| **Pre-trade check** | Pick a token, buy or sell, an amount. One verdict: `Fair now`, `Wait for the bell`, `Switch wrapper`, `Too thin for this size`, `Not what the name says`, `Off fair price now` or `No price`, with the evidence rows and receipts underneath. |
+| **Pre-trade check** | Pick a token, buy or sell, an amount. One verdict: `Fair now`, `Wait for the bell`, `Switch wrapper`, `Thin at this size`, `Not what the name says`, `Off fair price now` or `No price`, with the evidence rows and receipts underneath. |
 | **Session clock** | Regular, pre-market, after-hours, overnight, weekend or holiday, from the NYSE calendar. A closed market widens the fair band and says so. |
 | **Exit check** | Combined depth of the token's three deepest DEX pools (what a router can reach) and the price impact of your order; pools with no trades in 24 hours are flagged. |
 | **Issuer door** | What you legally hold (SEC custodial vs synthetic), how to redeem, minimums, and whether it's open where you live. Sourced to issuer documents, dated. |
@@ -79,9 +80,9 @@ curl -s "https://pulse.zen-web.workers.dev/api/evidence?endpoint=/v3/fear-and-gr
 | `/v5/real-world-assets/issuers/list` | Issuers | cached 15 min | 1 |
 | `/v5/real-world-assets/issuers` | One issuer's tokens | cached 15 min | 1 |
 | `/v2/cryptocurrency/info` | Each token's chains and contract addresses | cached 24 h | 1 |
-| `/v1/dex/token/pools` | **New in Round 2.** Exit depth for the pre-trade check | cached 5 min | 1 |
+| `/v1/dex/token/pools` | **New in Round 2.** Exit depth for the pre-trade check | cached 5 min | 0 (keyless; the live receipt shows `credit_count: 0`) |
 | `/v1/k-line/candles` | **New in Round 2.** Closed-market token history for the Reopen Ledger and bell gap | after each US open | 5 |
-| `/v2/cryptocurrency/ohlcv/historical` | **New in Round 2.** Preferred history source; used when the plan allows it | after each US open | — |
+| `/v2/cryptocurrency/ohlcv/historical` | **Attempted, not used on this plan.** Preferred history source; the Basic plan returns a plan error ([`evidence/live/ohlcv-historical-plan-error.json`](evidence/live/ohlcv-historical-plan-error.json)), so PULSE falls back to k-line candles | probed once per build | — |
 | `/v1/global-metrics/quotes/latest` | Market context on Pulse | cached 5 min | 1 |
 | `/v3/fear-and-greed/latest` | Market context on Pulse | cached 15 min | 1 |
 | `/v1/altcoin-season-index/latest` | Market context on Pulse | cached 15 min | 1 |
