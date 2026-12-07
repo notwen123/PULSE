@@ -10,13 +10,6 @@ git log --since=2026-11-18 --reverse --format='- `%h` %ad %s' --date=short
 
 ## New CoinMarketCap integration
 
-- `/v1/dex/token/pools`: exit depth and pool freshness for the pre-trade check ([`src/lib/api/dex.ts`](../src/lib/api/dex.ts)).
-- `/v1/k-line/candles`: closed-market token history for the Reopen Ledger and bell gap ([`src/lib/api/ledger.ts`](../src/lib/api/ledger.ts), [`src/lib/api/bell-gap.ts`](../src/lib/api/bell-gap.ts)).
-- `/v2/cryptocurrency/ohlcv/historical`: preferred history source when the plan allows it, with automatic fallback.
-- `/v2/cryptocurrency/info` contract addresses, newly used to join tokens to their DEX pools and candles.
-
-## Commits
-
 - `f346db4` 2026-11-29 Fix receipt timing and caching
 - `1075bcc` 2026-11-29 Add verifiable evidence endpoint
 - `2e20ac9` 2026-11-29 Add US market session clock
@@ -49,3 +42,11 @@ git log --since=2026-11-18 --reverse --format='- `%h` %ad %s' --date=short
 - `1986ad7` 2026-12-07 Add scroll motion and curves
 - `7ec23f7` 2026-12-07 Add llms.txt, OpenAPI, SEO metadata
 - `0e55cb2` 2026-12-07 Add verify script and evidence
+- `795953e` 2026-12-07 Rewrite README for judges
+- `99077c0` 2026-12-07 Add submission kit
+- `018200a` 2026-12-07 Polish headline and JSON wrap
+- `801b282` 2026-12-07 Fix Passport mobile overflow
+- `e423012` 2026-12-07 Fix developers mobile overflow
+- `4843b89` 2026-12-07 Calibrate band, fix judge defects
+- `4e0cb88` 2026-12-07 Fix stale doc claims
+- `16d9a86` 2026-12-07 Verify live depth receipt
