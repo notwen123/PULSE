@@ -40,6 +40,14 @@ await check("A live receipt's SHA-256 recomputes here (/api/evidence)", async ()
   const e = await get("/api/evidence?endpoint=/v3/fear-and-greed/latest");
   return e.status === 200 && sha256(e.json.response) === e.json.responseHash;
 });
+await check("The live pre-trade check's pool-depth receipt reproduces end to end", async () => {
+  const c = await get("/api/check?rwa_id=14&side=buy&size=1000");
+  const r = c.json.receipts?.depth;
+  if (!r) throw new Error("no depth receipt in this check");
+  const q = new URLSearchParams({ endpoint: r.endpoint, params: new URLSearchParams(r.params).toString(), hash: r.responseHash });
+  const e = await get(`/api/evidence?${q}`);
+  return e.status === 200 && e.json.matches === true && sha256(e.json.response) === r.responseHash;
+});
 await check("Reopen Ledger has graded windows (/api/ledger)", async () => {
   const l = await get("/api/ledger");
   return l.status === 200 && l.json.live && l.json.headline.weekendWindows > 0;
@@ -51,7 +59,7 @@ await check("Agent docs are served (/llms.txt, /openapi.json)", async () => {
 for (const f of (await readdir("evidence/live")).filter((f) => f.endsWith(".json"))) {
   const j = JSON.parse(await readFile(`evidence/live/${f}`, "utf8"));
   if (!j.sha256) continue;
-  await check(`Saved evidence hash reproduces: evidence/live/${f}`, async () => sha256(j.response) === j.sha256);
+  await check(`Saved evidence file's hash recomputes: evidence/live/${f}`, async () => sha256(j.response) === j.sha256);
 }
 
 const width = Math.max(...results.map((r) => r[1].length));

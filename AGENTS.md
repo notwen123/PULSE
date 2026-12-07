@@ -10,7 +10,7 @@ AfterBell by PULSE: a Next.js 16 app on Cloudflare Workers that checks tokenized
 
 ```bash
 npm ci
-npm test            # vitest, 68 tests, no network
+npm test            # vitest, 70 tests, no network
 npm run lint        # eslint + tsc --noEmit
 npm run verify      # checks the LIVE site and recomputes receipt hashes (needs network, no key)
 npm run dev         # local app; needs CMC_API_KEY in .env for live data

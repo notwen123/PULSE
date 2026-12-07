@@ -33,7 +33,7 @@ Snapshot of **7 Dec 2026, 13:17 UTC**. The live [Reopen Ledger](https://pulse.ze
 |---|---|
 | **Pre-trade check** | Pick a token, buy or sell, an amount. One verdict: `Fair now`, `Wait for the bell`, `Switch wrapper`, `Too thin for this size`, `Not what the name says`, `Off fair price now` or `No price`, with the evidence rows and receipts underneath. |
 | **Session clock** | Regular, pre-market, after-hours, overnight, weekend or holiday, from the NYSE calendar. A closed market widens the fair band and says so. |
-| **Exit check** | Depth of the token's deepest DEX pool and the price impact of your order; pools with no trades in 24 hours are flagged. |
+| **Exit check** | Combined depth of the token's three deepest DEX pools (what a router can reach) and the price impact of your order; pools with no trades in 24 hours are flagged. |
 | **Issuer door** | What you legally hold (SEC custodial vs synthetic), how to redeem, minimums, and whether it's open where you live. Sourced to issuer documents, dated. |
 | **Reopen Ledger** | Every closed-market price of the last ~90 days graded against the next open, by token and issuer. |
 | **Receipts you can recompute** | Endpoint, field, CMC timestamp, fetch time, credits and SHA-256 of the response. `/api/evidence` serves that exact response. |
@@ -54,7 +54,7 @@ Snapshot of **7 Dec 2026, 13:17 UTC**. The live [Reopen Ledger](https://pulse.ze
 
 ```bash
 git clone https://github.com/notwen123/PULSE && cd PULSE && npm ci
-npm run verify   # 5 live checks (incl. an independent SHA-256 recompute of a live receipt) + 12 saved-evidence hash checks: 17/17 on 7 Dec 2026
+npm run verify   # 5 live checks (incl. an independent SHA-256 recompute of a live receipt) + an end-to-end re-fetch of a live depth receipt + 12 saved-evidence hash checks: 18/18 on 7 Dec 2026
 ```
 
 Or with curl:
@@ -177,7 +177,7 @@ Browser / agent ──▶ Cloudflare Worker (Next.js 16 via OpenNext)
 npm ci
 cp .env.example .env    # add CMC_API_KEY; without it RWA pages show labelled demo data
 npm run dev             # http://localhost:3000
-npm test                # 68 tests (vitest)
+npm test                # 70 tests (vitest)
 npm run lint            # eslint + tsc --noEmit
 npm run deploy          # OpenNext build + Cloudflare Workers deploy (wrangler login first)
 ```
@@ -186,7 +186,7 @@ npm run deploy          # OpenNext build + Cloudflare Workers deploy (wrangler l
 
 - PULSE checks data. It is not investment advice and never places trades.
 - The listed-share price comes from Yahoo Finance's public chart API; a licensed feed would replace it for commercial use.
-- Price impact is a constant-product estimate on the deepest pool; concentrated-liquidity pools and aggregator routing can do better or worse.
+- Price impact is a constant-product estimate on the three deepest pools combined; concentrated-liquidity pools and aggregator routing can do better or worse.
 - Issuer doors cover five issuers and are only as current as the date shown (17 Nov 2026); mint/redeem hours are "not stated" because no source gave them.
 - The Reopen Ledger covers the top six stock RWAs and their two largest DEX-traded tokens each.
 

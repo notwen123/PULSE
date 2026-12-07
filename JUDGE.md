@@ -9,15 +9,15 @@
 1. Open https://pulse.zen-web.workers.dev. The hero is a live check of Tesla's largest token, rendered from CMC data on this visit. Tap a numbered chip to open its receipt.
 2. Scroll the dark band: the latest US market closure, hour by hour. The share freezes at the close, the token keeps trading, the reopen grades it.
 3. Open https://pulse.zen-web.workers.dev/passport/14#afterbell. Change the side, the amount (try $25,000) or the token, and watch the verdict and its evidence change.
-4. Run `npm ci && npm run verify`. It checks the live site and recomputes receipt hashes with its own code. Expected: `17/17 passed` (as of 7 Dec 2026).
+4. Run `npm ci && npm run verify`. It checks the live site and recomputes receipt hashes with its own code. Expected: `18/18 passed` (as of 7 Dec 2026).
 
 ## Criteria → evidence
 
 | Criterion (RWA track) | Where to look |
 |---|---|
-| **Does it work (30)** | Live site above. `npm run verify`: health, a live verdict, an independently recomputed SHA-256, the ledger, agent docs, and 12 saved CMC responses whose hashes reproduce ([`scripts/verify.mjs`](scripts/verify.mjs)). [`/api/health`](https://pulse.zen-web.workers.dev/api/health) is 200 only when the scheduled snapshots are fresh. CI runs lint, 68 tests and a build on every push. |
+| **Does it work (30)** | Live site above. `npm run verify`: health, a live verdict, an independently recomputed SHA-256, the ledger, agent docs, and 12 saved CMC responses whose hashes reproduce ([`scripts/verify.mjs`](scripts/verify.mjs)). [`/api/health`](https://pulse.zen-web.workers.dev/api/health) is 200 only when the scheduled snapshots are fresh. CI runs lint, 70 tests and a build on every push (badge in the README). |
 | **Usefulness to someone tracking tokenised assets (25)** | One verdict for *this token, this side, this size, right now* ([`src/lib/verdict.ts`](src/lib/verdict.ts)). It covers the market session ([`src/lib/session.ts`](src/lib/session.ts)), exit depth, the issuer's door and legal form for your region ([`src/lib/doors.ts`](src/lib/doors.ts)), and the [Reopen Ledger](https://pulse.zen-web.workers.dev/ledger): across 14 closures, closed-market prices missed the next open by a median 0.73% (snapshot 7 Dec 2026). |
-| **Interesting use of the API (20)** | Joins four CMC endpoint families: RWA quotes, crypto info (contract addresses), DEX pools and k-line candles, plus OHLCV when the plan allows. Every receipt can be recomputed from the exact response served at [`/api/evidence`](https://pulse.zen-web.workers.dev/api/evidence?endpoint=/v3/fear-and-greed/latest). Table: [README → CoinMarketCap endpoints used](README.md#coinmarketcap-endpoints-used). |
+| **Interesting use of the API (20)** | Joins four CMC endpoint families: RWA quotes, crypto info (contract addresses), DEX pools and k-line candles, plus OHLCV when the plan allows. The ledger feeds the verdict: while the market is shut, the fair band is calibrated from how far closed-market prices actually missed past reopens (the check shows the band and its coverage, e.g. "±2.0% covers 88% of 549 graded overnight closures"). Every receipt can be recomputed from the exact response served at [`/api/evidence`](https://pulse.zen-web.workers.dev/api/evidence?endpoint=/v3/fear-and-greed/latest). Table: [README → CoinMarketCap endpoints used](README.md#coinmarketcap-endpoints-used). |
 | **Code quality and documentation (15)** | TypeScript strict; pure, tested logic (verdict, session, ledger, doors, freshness, receipts); one server-only CMC client ([`src/lib/api/cmc.ts`](src/lib/api/cmc.ts)); no keys in the repo. [README](README.md), [AGENTS.md](AGENTS.md), [ENDPOINTS_USED.md](ENDPOINTS_USED.md), [FEEDBACK.md](FEEDBACK.md), [COMPARISON.md](COMPARISON.md). |
 | **Presentation (10)** | A redesigned site whose hero is a live answer, one scroll-driven chart of a real closure, and an answer-first FAQ. Agent-readable via [llms.txt](https://pulse.zen-web.workers.dev/llms.txt), [OpenAPI](https://pulse.zen-web.workers.dev/openapi.json) and an MCP server. |
 
@@ -34,4 +34,4 @@
 
 ## Honest limits
 
-The listed-share price is the one input from outside CMC (labelled `external`). Price impact is an estimate on the deepest pool. Issuer doors cover five issuers as of 17 Nov 2026. The ledger covers the top six stock RWAs. Not investment advice; PULSE never trades.
+The listed-share price is the one input from outside CMC (labelled `external`). Price impact is a constant-product estimate across the three deepest pools. Issuer doors cover five issuers as of 17 Nov 2026. The ledger covers the top six stock RWAs. Not investment advice; PULSE never trades.

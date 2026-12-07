@@ -28,7 +28,7 @@ Tokenized stocks trade around the clock. The shares behind them don't: the US ma
 AfterBell is a pre-trade check. Pick a token, buy or sell, and an amount. It returns one verdict (`Fair now`, `Wait for the bell`, `Switch wrapper`, `Too thin for this size`, `Not what the name says`, `Off fair price now` or `No price`), with the evidence underneath:
 - the US market session, from the NYSE calendar;
 - the token against the listed share;
-- the price impact of your order on the token's deepest DEX pool;
+- the price impact of your order across the token's three deepest DEX pools;
 - the issuer's door: what you legally hold, how to redeem, and whether it's open where you live.
 
 Every number has a receipt (endpoint, field, CMC timestamp, fetch time, credits, SHA-256), and `/api/evidence` serves the exact response so anyone can recompute it.
@@ -64,7 +64,7 @@ All calls go through one server-only client, `src/lib/api/cmc.ts` (fetch at line
   "data": ["... 498 earlier candles ...", [410.03, 411.51, 363.39, 375.30, 2865846.25, 1796630400000, 413], "..."] }
 ```
 
-`npm run verify` checks the live site and recomputes 12 saved response hashes with its own code: 17/17 pass.
+`npm run verify` checks the live site and re-fetches a live depth receipt from `/api/evidence` and recomputes its SHA-256, and recomputes 12 saved response hashes with its own code: 18/18 pass.
 
 ### What the API made possible
 
