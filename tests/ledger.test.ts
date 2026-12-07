@@ -15,7 +15,8 @@ describe("gradeWindows", () => {
       { at: "2026-11-28T12:00:00.000Z", close: 405 },
       { at: "2026-11-29T12:00:00.000Z", close: 409 },
       { at: "2026-11-29T18:00:00.000Z", close: 412 },
-      { at: "2026-11-30T23:00:00.000Z", close: 409 }, // Mon overnight
+      { at: "2026-11-30T12:00:00.000Z", close: 370 }, // Mon pre-market: the share trades, so not a closed-market price
+      { at: "2026-12-01T03:00:00.000Z", close: 409 }, // Mon overnight (22:00 ET)
     ];
     const { windows, unit } = gradeWindows(token, sessions);
     expect(unit).toBe(1);

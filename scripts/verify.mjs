@@ -40,13 +40,17 @@ await check("A live receipt's SHA-256 recomputes here (/api/evidence)", async ()
   const e = await get("/api/evidence?endpoint=/v3/fear-and-greed/latest");
   return e.status === 200 && sha256(e.json.response) === e.json.responseHash;
 });
-await check("The live pre-trade check's pool-depth receipt reproduces end to end", async () => {
+await check("Live depth receipt: response hash reproduces and its value is what its field says", async () => {
   const c = await get("/api/check?rwa_id=14&side=buy&size=1000");
   const r = c.json.receipts?.depth;
   if (!r) throw new Error("no depth receipt in this check");
   const q = new URLSearchParams({ endpoint: r.endpoint, params: new URLSearchParams(r.params).toString(), hash: r.responseHash });
   const e = await get(`/api/evidence?${q}`);
-  return e.status === 200 && e.json.matches === true && sha256(e.json.response) === r.responseHash;
+  if (!(e.status === 200 && e.json.matches === true && sha256(e.json.response) === r.responseHash)) return false;
+  // The receipt's value must be what its field says, read from that response (e.g. "data[4].liqUsd + data[5].liqUsd").
+  const read = (path) => path.match(/[^.[\]]+/g).reduce((o, k) => o?.[k], e.json.response);
+  const sum = r.field.split(" + ").reduce((n, f) => n + Number(read(f)), 0);
+  return Math.abs(sum - r.value) < 0.01;
 });
 await check("Reopen Ledger has graded windows (/api/ledger)", async () => {
   const l = await get("/api/ledger");

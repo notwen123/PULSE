@@ -4,7 +4,7 @@
  * each other proves nothing; only the reopen validates the price.
  * Pure functions over (token bars, share daily bars).
  */
-import { etDay, sessionCloseUtc } from "./session";
+import { etDay, marketSession, sessionCloseUtc, type SessionState } from "./session";
 import { detectUnit } from "./verdict";
 
 export interface Bar {
@@ -66,6 +66,8 @@ export const median = (xs: number[]): number | null => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 const bps = (x: number) => Math.round(x * 10_000);
+/** The share trades in pre-market and after-hours, so a token price there has a live reference; only these hours have none. */
+const SHUT = new Set<SessionState>(["overnight", "weekend", "holiday"]);
 
 export function gradeWindows(token: Bar[], sessions: SessionBar[]): { windows: GradedWindow[]; unit: number } {
   if (!token.length || sessions.length < 2) return { windows: [], unit: 1 };
@@ -80,7 +82,9 @@ export function gradeWindows(token: Bar[], sessions: SessionBar[]): { windows: G
     const next = ordered[i + 1];
     const closedAt = sessionCloseUtc(etDay(new Date(prev.at))).toISOString();
     const reopenAt = next.at;
-    const inside = token.filter((t) => t.at > closedAt && t.at < reopenAt).map((t) => t.close / unit);
+    const inside = token
+      .filter((t) => t.at > closedAt && t.at < reopenAt && SHUT.has(marketSession(new Date(t.at)).state))
+      .map((t) => t.close / unit);
     if (!inside.length) continue;
     const prem = inside.map((p) => p / next.open - 1);
     const med = median(prem)!;
@@ -116,9 +120,9 @@ export function summarize(windows: GradedWindow[], unit = 1): LedgerStats {
  * covered `coverage` of past misses against the next open, never below `floor`.
  * Returns the band (fraction) and the share of windows it actually covers.
  */
-export function calibratedBand(missesBps: number[], floor: number, coverage = 0.8): { band: number; covered: number; windows: number } | null {
+export function calibratedBand(missesBps: number[], floor: number, coverage = 0.8, minWindows = 20): { band: number; covered: number; windows: number } | null {
   const xs = missesBps.map(Math.abs).filter(Number.isFinite).sort((a, b) => a - b);
-  if (xs.length < 20) return null;
+  if (xs.length < minWindows) return null;
   const q = xs[Math.min(xs.length - 1, Math.ceil(coverage * xs.length) - 1)] / 10_000;
   const band = Math.max(floor, q);
   return { band, covered: xs.filter((x) => x / 10_000 <= band).length / xs.length, windows: xs.length };

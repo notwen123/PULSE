@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cmcGet } from "@/lib/api/cmc";
 import { badRequest, jsonError } from "@/lib/api/http";
 import { ENDPOINTS_USED } from "@/lib/endpoints";
-import { canonicalJson } from "@/lib/receipt";
+import { canonicalJson, responseHash } from "@/lib/receipt";
+import { findEvidence } from "@/lib/api/snapshot";
 
 const KEYLESS = new Set(["/v3/fear-and-greed/latest", "/v1/altcoin-season-index/latest", "/v1/dex/token/pools", "/v1/k-line/candles"]);
 const ALLOWED = new Set<string>(ENDPOINTS_USED.map((e) => e.path));
@@ -24,10 +25,24 @@ export async function GET(req: NextRequest) {
   if (rawParams.length > 512) return badRequest("params too long");
   if (!rawParams && !NO_PARAMS.has(endpoint)) return badRequest("params is required for this endpoint: the URL-encoded query string of the original call");
   const params = Object.fromEntries(new URLSearchParams(rawParams));
+  const expected = sp.get("hash");
+  // The exact response a receipt was cut from, kept by hash when it was served.
+  const stored = expected ? await findEvidence(expected) : null;
+  if (stored) {
+    return NextResponse.json({
+      endpoint,
+      params,
+      servedFrom: "evidence store (the response this receipt was cut from)",
+      responseHash: responseHash(stored),
+      matches: responseHash(stored) === expected,
+      howToVerify: "sha256 of the canonical JSON of `response` (object keys sorted recursively, undefined dropped). Byte length below.",
+      canonicalBytes: Buffer.byteLength(canonicalJson(stored)),
+      response: stored,
+    });
+  }
   try {
     // A long revalidate makes this read the existing cache entry rather than force a refetch.
     const r = await cmcGet<unknown>(endpoint, params, { revalidate: 86_400, keyless: KEYLESS.has(endpoint) });
-    const expected = sp.get("hash");
     return NextResponse.json({
       endpoint,
       params,

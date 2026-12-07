@@ -89,8 +89,8 @@ export default async function LedgerPage() {
           </section>
 
           <section className="flex flex-col gap-4">
-            <h2 className="rise-in display text-2xl sm:text-3xl">Which issuer&apos;s price predicts the open best</h2>
-            <p className="max-w-2xl text-[15px] text-muted-foreground">Median miss against the next open across weekend and holiday closures, for each issuer&apos;s tokens. Lower is better.</p>
+            <h2 className="rise-in display text-2xl sm:text-3xl">How each issuer&apos;s price did against the open</h2>
+            <p className="max-w-2xl text-[15px] text-muted-foreground">Median miss against the next open across weekend and holiday closures, for each issuer&apos;s tokens. Lower is better. The issuers cover different stocks and window counts, so differences of a few hundredths of a percent are within noise.</p>
             <ol className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
               {result.byIssuer.map((i, n) => (
                 <li key={i.issuer} className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-4 px-5 py-3.5">
@@ -119,7 +119,7 @@ export default async function LedgerPage() {
                     <thead className="text-left text-[13px] text-muted-foreground">
                       <tr className="">
                         <th scope="col" className="px-4 py-2.5 font-medium">Token</th>
-                        <th scope="col" className="px-4 py-2.5 text-right font-medium">Windows</th>
+                        <th scope="col" className="px-4 py-2.5 text-right font-medium">Windows (weekend + overnight)</th>
                         <th scope="col" className="px-4 py-2.5 text-right font-medium">Median premium vs open</th>
                         <th scope="col" className="px-4 py-2.5 text-right font-medium">Median miss</th>
                         <th scope="col" className="px-4 py-2.5 text-right font-medium">Beat the last close</th>

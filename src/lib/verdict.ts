@@ -21,7 +21,7 @@ export const VERDICT_LABEL: Record<VerdictCode, string> = {
   FAIR_NOW: "Fair now",
   WAIT_FOR_THE_BELL: "Wait for the bell",
   SWITCH_WRAPPER: "Switch wrapper",
-  CANT_EXIT_AT_SIZE: "Too thin for this size",
+  CANT_EXIT_AT_SIZE: "Thin at this size",
   NOT_WHAT_THE_NAME_SAYS: "Not what the name says",
   OFF_FAIR_NOW: "Off fair price now",
   NO_PRICE: "No price to check",
@@ -64,7 +64,8 @@ export interface CheckResult {
   rows: { label: string; value: string }[];
 }
 
-// ponytail: fixed thresholds; calibrate against the Reopen Ledger once it has a few months of windows.
+// Defaults. While the market is shut, checkTrade replaces CLOSED_BAND with one calibrated from the Reopen Ledger (calibratedBand).
+// ponytail: OPEN_BAND and MAX_IMPACT stay fixed; calibrate them too once there is graded history for them.
 export const OPEN_BAND = 0.01;
 export const CLOSED_BAND = 0.02;
 export const MAX_IMPACT = 0.02;
@@ -148,7 +149,7 @@ export function preTradeCheck(input: CheckInput): CheckResult {
   const impact = priceImpact(sizeUsd, token.liquidityUsd);
   if (impact != null) rows.push({ label: `Impact at $${sizeUsd.toLocaleString("en-US")}`, value: pct(-impact).replace("-", "") });
   if (impact != null && impact > MAX_IMPACT) {
-    return done("CANT_EXIT_AT_SIZE", `A $${sizeUsd.toLocaleString("en-US")} order would move the deepest pools about ${(impact * 100).toFixed(1)}%. Split it, or use the issuer's door if it's open to you.`, { premium, impact });
+    return done("CANT_EXIT_AT_SIZE", `A $${sizeUsd.toLocaleString("en-US")} order would move the deepest pools about (constant-product estimate) ${(impact * 100).toFixed(1)}%. Split it, or use the issuer's door if it's open to you.`, { premium, impact });
   }
 
   const outside = adverse(premium, side) > band;

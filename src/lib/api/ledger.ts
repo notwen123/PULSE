@@ -148,11 +148,13 @@ export interface LedgerBasket {
 }
 
 /**
- * The headline basket: top-ranked stock RWAs. About 22 upstream calls
+ * The headline basket: top-ranked stock RWAs, plus Tesla (the hero check's asset, so its
+ * own history can calibrate its band). About 25 upstream calls
  * (Workers allow 50 per invocation) and ~80 CMC credits, so it is built by the
  * scheduled refresh after each US open and served as a snapshot.
  */
 export const LEDGER_SNAPSHOT = "ledger-basket";
+const ALWAYS_GRADED = [14];
 export async function getLedgerBasket(): Promise<LedgerBasket & { builtAt: string; fresh: boolean }> {
   const s = await serveSnapshot(LEDGER_SNAPSHOT, () => buildLedgerBasket());
   if (!s) throw new CmcError("unavailable", "Ledger snapshot unavailable", KLINE);
@@ -163,18 +165,19 @@ export async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
   const empty = { tokens: 0, weekendWindows: 0, weekendPremiumBps: null, weekendAbsErrorBps: null, beatCloseRate: null };
   if (!hasCmcKey()) return { live: false, assets: [], headline: empty, byIssuer: [], generatedAt: new Date().toISOString() };
   const list = await listRwas({ currency: "usd", assetType: "stock", limit: size });
-  const byId = await tokensFor(list.rows.map((r) => r.rwaId));
+  const ids = [...new Set([...list.rows.map((r) => r.rwaId), ...ALWAYS_GRADED])];
+  const byId = await tokensFor(ids);
   const mode = await historyMode([...byId.values()].flatMap((a) => a.tokens).find((t) => t.price != null));
   const assets = (
     await Promise.allSettled(
-      list.rows.flatMap((r) => {
-        const a = byId.get(r.rwaId);
-        return a ? [gradeAsset(r.rwaId, a.symbol, a.name, a.tokens, 2, mode)] : [];
+      ids.flatMap((id) => {
+        const a = byId.get(id);
+        return a ? [gradeAsset(id, a.symbol, a.name, a.tokens, 2, mode)] : [];
       })
     )
   ).flatMap((a) => (a.status === "fulfilled" && a.value.tokens.length ? [a.value] : []));
   // A rate-limited, half-built basket must not be cached for six hours: fail so the next visit retries.
-  if (assets.length < Math.ceil(list.rows.length / 2)) throw new CmcError("unavailable", `Only ${assets.length} of ${list.rows.length} assets graded`, KLINE);
+  if (assets.length < Math.ceil(ids.length / 2)) throw new CmcError("unavailable", `Only ${assets.length} of ${ids.length} assets graded`, KLINE);
 
   const tokens = assets.flatMap((a) => a.tokens);
   const weekend = tokens.flatMap((t) => t.windows).filter((w) => w.kind === "weekend");

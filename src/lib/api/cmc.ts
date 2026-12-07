@@ -1,5 +1,6 @@
 import "server-only";
 import { responseHash } from "@/lib/receipt";
+import { stashEvidence } from "./snapshot";
 import type { ResponseMeta } from "@/lib/types";
 import type { CmcEnvelope } from "./cmc-types";
 
@@ -146,6 +147,8 @@ export async function cmcGet<T>(
     // A Next data-cache hit replays the stored response, Date header included,
     // so this is when CMC actually answered, not when the cache was read.
     const served = Date.parse(res.headers.get("date") ?? "");
+    const hash = responseHash(body);
+    stashEvidence(hash, body);
     return {
       data: body.data,
       body,
@@ -157,7 +160,7 @@ export async function cmcGet<T>(
         creditCount: typeof status.credit_count === "number" ? status.credit_count : undefined,
         elapsedMs: typeof status.elapsed === "number" ? status.elapsed : undefined,
         notice: status.notice ?? undefined,
-        responseHash: responseHash(body),
+        responseHash: hash,
         mode: "live",
       },
     };

@@ -20,7 +20,8 @@ export interface Snapshot<T> {
   fresh: boolean;
 }
 
-const PREFIX = "snapshot:v1:";
+// v2: ledger grades only prices from hours the share cannot trade (7 Dec 2026).
+const PREFIX = "snapshot:v2:";
 
 function bindings(): { kv: Kv | null; waitUntil: (p: Promise<unknown>) => void } {
   try {
@@ -59,4 +60,27 @@ export async function serveSnapshot<T>(key: string, build: () => Promise<T | nul
   if (!s) return rebuildSnapshot(key, build);
   if (!s.fresh) bindings().waitUntil(rebuildSnapshot(key, build).catch((e) => console.warn(`[snapshot] ${key} rebuild failed`, e)));
   return s;
+}
+
+/**
+ * Every CMC response PULSE served, by its receipt hash, so `/api/evidence` can
+ * return the exact bytes behind a receipt after the data cache has moved on.
+ * ponytail: the Workers Cache API is per data centre and evictable; KV would be
+ * global but the free plan allows 1,000 writes a day. Move to R2 if that matters.
+ */
+type EdgeCache = { put(k: string, r: Response): Promise<void>; match(k: string): Promise<Response | undefined> };
+const edge = (): EdgeCache | null => (globalThis as unknown as { caches?: { default?: EdgeCache } }).caches?.default ?? null;
+const evidenceKey = (hash: string) => `https://pulse.internal/evidence/${hash}`;
+
+export function stashEvidence(hash: string, body: unknown): void {
+  const c = edge();
+  if (!c) return;
+  const res = new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "public, max-age=604800" } });
+  bindings().waitUntil(c.put(evidenceKey(hash), res).catch(() => undefined));
+}
+
+export async function findEvidence(hash: string): Promise<unknown | null> {
+  if (!/^[0-9a-f]{64}$/.test(hash)) return null;
+  const r = await edge()?.match(evidenceKey(hash)).catch(() => undefined);
+  return r ? r.json() : null;
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { marketSession, type MarketSession } from "@/lib/session";
 import type { EvidenceReceipt } from "@/lib/types";
 import { access, doorFor, type Access, type Door, type Region } from "@/lib/doors";
-import { CLOSED_BAND, preTradeCheck, type CheckResult, type Side } from "@/lib/verdict";
+import { CLOSED_BAND, OPEN_BAND, preTradeCheck, type CheckResult, type Side } from "@/lib/verdict";
 import { calibratedBand } from "@/lib/ledger";
 import { LEDGER_SNAPSHOT, type LedgerBasket } from "./ledger";
 import { readSnapshot } from "./snapshot";
@@ -42,9 +42,11 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     tokenDepth(token.contracts).catch(() => null),
     session.open ? Promise.resolve(null) : readSnapshot<LedgerBasket>(LEDGER_SNAPSHOT).catch(() => null),
   ]);
-  const calib = ledger
-    ? calibratedBand(ledger.data.assets.flatMap((a) => a.tokens.flatMap((t) => t.windows.filter((w) => w.kind === kind).map((w) => w.medianPremiumBps))), CLOSED_BAND)
-    : null;
+  // The asset's own closures when there are enough of them, else the whole basket. Floor: the open-market band.
+  const misses = (as: LedgerBasket["assets"]) => as.flatMap((a) => a.tokens.flatMap((t) => t.windows.filter((w) => w.kind === kind).map((w) => w.medianPremiumBps)));
+  const own = ledger ? misses(ledger.data.assets.filter((a) => a.rwaId === opts.rwaId)) : [];
+  const ownEnough = own.length >= 12;
+  const calib = ledger ? calibratedBand(ownEnough ? own : misses(ledger.data.assets), OPEN_BAND, 0.8, ownEnough ? 12 : 20) : null;
   const verdict = preTradeCheck({
     token: { cryptoId: token.cryptoId, symbol: token.symbol, issuer: token.issuer?.name ?? null, price: token.price, liquidityUsd: depth?.liquidityUsd },
     // ponytail: sibling depth unknown (one DEX call per chain per token); a sibling switch assumes it can absorb the order.
@@ -59,7 +61,7 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     const at = verdict.rows.findIndex((r) => r.label.startsWith("Premium vs share"));
     verdict.rows.splice(at + 1, 0, {
       label: "Closed-market band",
-      value: `±${(calib.band * 100).toFixed(1)}% covers ${Math.round(calib.covered * 100)}% of ${calib.windows} graded ${kind === "weekend" ? "weekend and holiday" : "overnight"} closures (Reopen Ledger)`,
+      value: `±${(calib.band * 100).toFixed(1)}%: covered ${Math.round(calib.covered * 100)}% of ${calib.windows} graded ${kind === "weekend" ? "weekend and holiday" : "overnight"} windows ${ownEnough ? `of ${p.profile.symbol} tokens` : "across the ledger basket"} (Reopen Ledger)`,
     });
   }
   if (depth?.liquidityUsd != null) {
