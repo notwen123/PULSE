@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function ExplainPanel({ lines }: { lines: string[] }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className="border-y">
+    <section className="band rounded-[var(--radius-panel)] px-5 sm:px-7">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

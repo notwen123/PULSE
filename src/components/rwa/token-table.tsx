@@ -16,7 +16,7 @@ function Premium({ price, refPrice }: { price: number | null; refPrice: number |
   const flat = Math.abs(p) < 0.05;
   return (
     <span className={cn("tabular", flat ? "text-muted-foreground" : Math.abs(p) > 2 && "font-medium text-down")}>
-      {flat ? "≈ " : p > 0 ? "▲ +" : "▼ "}
+      {flat ? "≈" : p > 0 ? "▲ +" : "▼ "}
       {p.toFixed(2)}%
     </span>
   );
@@ -29,10 +29,10 @@ function Premium({ price, refPrice }: { price: number | null; refPrice: number |
 export function TokenTable({ tokens, refPrice, rwaId, checkable }: { tokens: TokenRepresentation[]; refPrice: number | null; rwaId: number; checkable: boolean }) {
   const rows = [...tokens].sort((a, b) => (b.marketCap ?? -1) - (a.marketCap ?? -1));
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-panel)] border bg-paper">
-      <table className="w-full min-w-[760px] text-sm">
+    <div className="overflow-x-auto rounded-[var(--radius-panel)] border bg-paper p-2">
+      <table className="rows-table w-full min-w-[760px] border-separate border-spacing-0 text-sm">
         <thead>
-          <tr className="border-b text-left text-[13px] text-muted-foreground">
+          <tr className="text-left text-[13px] text-muted-foreground">
             <th scope="col" className="sticky left-0 bg-paper px-4 py-3 font-medium">Token</th>
             <th scope="col" className="px-4 py-3 font-medium">Issuer</th>
             <th scope="col" className="px-4 py-3 font-medium">You hold</th>
@@ -47,7 +47,7 @@ export function TokenTable({ tokens, refPrice, rwaId, checkable }: { tokens: Tok
           {rows.map((t) => {
             const door = doorFor(t.issuer?.name);
             return (
-              <tr key={t.cryptoId} className="border-b last:border-b-0 hover:bg-muted/40">
+              <tr key={t.cryptoId} className="hover:bg-muted/40">
                 <th scope="row" className="sticky left-0 bg-paper px-4 py-3 text-left font-normal">
                   <span className="flex items-center gap-2.5">
                     {t.logo ? (

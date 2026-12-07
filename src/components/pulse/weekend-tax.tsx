@@ -25,13 +25,13 @@ export function WeekendTax() {
         <h3 className="text-lg font-semibold">Weekend Tax</h3>
         <p className="text-[13px] text-muted-foreground">Graded at the reopen, {week ? formatEt(week) : ""}</p>
       </div>
-      <ol className="divide-y border-y">
+      <ol className="rows -mx-3">
         {top.map(({ a, t, w }) => (
           <li key={t.cryptoId} className="flex items-baseline justify-between gap-4 py-3 text-[15px]">
             <Link href={`/passport/${a.rwaId}`} className="font-medium hover:underline">
               {t.symbol} <span className="font-normal text-muted-foreground">by {t.issuer ?? "unreported issuer"}</span>
             </Link>
-            <span className={`tabular ${w!.medianPremiumBps > 0 ? "text-down" : "text-foreground"}`}>
+            <span className={`tabular ${w!.medianPremiumBps > 0 ?"text-down" : "text-foreground"}`}>
               {w!.medianPremiumBps > 0 ? "▲ +" : "▼ "}
               {(w!.medianPremiumBps / 100).toFixed(2)}% vs the open
             </span>

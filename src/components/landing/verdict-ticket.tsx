@@ -18,7 +18,7 @@ export function VerdictTicket({ a }: { a: PreTradeAnswer }) {
 
   return (
     <article className="relative rounded-[var(--radius-panel)] border bg-paper" style={{ boxShadow: "var(--shadow-lift)" }} aria-label={`Live check: ${a.verdict.label}`}>
-      <header className="flex items-start justify-between gap-4 border-b px-6 py-4">
+      <header className="flex items-start justify-between gap-4 px-6 py-4">
         <div>
           <p className="text-[15px] font-semibold">
             {a.side === "buy" ? "Buy" : "Sell"} ${a.sizeUsd.toLocaleString("en-US")} of {a.token.symbol}
@@ -44,7 +44,7 @@ export function VerdictTicket({ a }: { a: PreTradeAnswer }) {
         </div>
       </div>
 
-      <dl className="divide-y px-6 py-2">
+      <dl className="rows px-3 py-2">
         {rows.map((r) => {
           const rc = receiptFor(r.label);
           return (
@@ -65,7 +65,7 @@ export function VerdictTicket({ a }: { a: PreTradeAnswer }) {
         })}
       </dl>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t px-6 py-3.5 text-[13px] text-muted-foreground">
+      <footer className="band flex flex-wrap items-center justify-between gap-3 rounded-b-[var(--radius-panel)] px-6 py-3.5 text-[13px] text-muted-foreground">
         <span>
           Checked {formatEt(a.generatedAt)} from {sources.length} sources
         </span>

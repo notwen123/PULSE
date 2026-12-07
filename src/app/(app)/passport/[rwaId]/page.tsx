@@ -127,7 +127,7 @@ export default async function PassportPage({ params, searchParams }: Props) {
 
         {/* The reference first, then the tokens measured against it. */}
         <div className="grid overflow-hidden rounded-[var(--radius-panel)] border bg-paper md:grid-cols-[1fr_1fr_0.9fr]">
-          <div className="flex flex-col gap-2 border-b p-6 md:border-r md:border-b-0 sm:p-7">
+          <div className="flex flex-col gap-2 p-6 md:border-r sm:p-7">
             <p className="text-sm text-muted-foreground">{ref ? `${ref.symbol} share, ${session.open ? "live" : ref.extended != null ? "last extended-hours print" : "last close"}` : "Listed share"}</p>
             {ref && refPrice != null ? (
               <>
@@ -140,7 +140,7 @@ export default async function PassportPage({ params, searchParams }: Props) {
               <p className="text-sm text-muted-foreground">{sessionBound ? "No listed-share reference available right now." : "Not a US-listed share, so there is no session reference."}</p>
             )}
           </div>
-          <div className="flex flex-col gap-2 border-b p-6 md:border-r md:border-b-0 sm:p-7">
+          <div className="flex flex-col gap-2 p-6 md:border-r sm:p-7">
             <p className="text-sm text-muted-foreground">Average tokenized price</p>
             {aggregate && avg != null ? (
               <>

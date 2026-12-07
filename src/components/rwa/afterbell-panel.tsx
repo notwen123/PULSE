@@ -73,7 +73,7 @@ export function AfterBellPanel({ rwaId, tokens, initialToken }: { rwaId: number;
   return (
     <div className="grid overflow-hidden rounded-[var(--radius-panel)] border bg-paper lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Left: the question and the answer */}
-      <div className="flex flex-col gap-6 border-b p-5 sm:p-7 lg:border-r lg:border-b-0">
+      <div className="flex flex-col gap-6 p-5 sm:p-7 lg:border-r">
         <fieldset className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <legend className="sr-only">Trade to check</legend>
           <label className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-1 xl:col-span-2">
@@ -190,7 +190,7 @@ export function AfterBellPanel({ rwaId, tokens, initialToken }: { rwaId: number;
         <div>
           <h3 className="text-sm font-semibold">Why</h3>
           {a ? (
-            <dl className="mt-3 divide-y">
+            <dl className="rows mt-3 -mx-3">
               {a.verdict.rows.map((r, i) => {
                 const rc = receipts[i];
                 const n = rc ? numbered.indexOf(rc) + 1 : 0;
@@ -223,7 +223,7 @@ export function AfterBellPanel({ rwaId, tokens, initialToken }: { rwaId: number;
           )}
         </div>
 
-        <div className="border-t pt-6">
+        <div className="pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-sm font-semibold">The door{a?.door ? `: ${a.door.issuer}` : ""}</h3>
             <label className="flex items-center gap-2 text-[13px] text-muted-foreground">

@@ -51,15 +51,15 @@ export default async function AssetsPage({ searchParams }: Props) {
       ) : result.rows.length === 0 ? (
         <p className="surface p-6 text-sm text-muted-foreground">CMC returned no RWAs for this filter.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border bg-paper">
-          <div className="hidden grid-cols-[3rem_1fr_9rem_8rem_8rem] gap-4 border-b px-5 py-2.5 text-xs text-muted-foreground md:grid">
+        <div className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
+          <div className="hidden grid-cols-[3rem_1fr_9rem_8rem_8rem] gap-4 px-5 py-2.5 text-xs text-muted-foreground md:grid">
             <span>Rank</span><span>Asset</span><span className="text-right">Avg tokenized price</span><span className="text-right">Tokenized mcap</span><span className="text-right">24h volume</span>
           </div>
           {result.rows.map((r) => (
             <Link
               key={r.rwaId}
               href={`/passport/${r.rwaId}`}
-              className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b px-5 py-3.5 transition-colors last:border-b-0 hover:bg-muted/50 md:grid-cols-[3rem_1fr_9rem_8rem_8rem]"
+              className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3.5 transition-colors hover:bg-muted/50 md:grid-cols-[3rem_1fr_9rem_8rem_8rem]"
             >
               <span className="hidden font-mono text-sm text-muted-foreground md:block">{r.rank ?? "—"}</span>
               <span className="min-w-0">

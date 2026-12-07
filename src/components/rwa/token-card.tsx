@@ -29,7 +29,7 @@ export function TokenCard({ token }: { token: TokenRepresentation }) {
       ) : (
         <span className="text-2xl font-semibold">{price}</span>
       )}
-      <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1.5 border-t border-dotted pt-3 text-[13px]">
+      <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1.5 pt-3 text-[13px]">
         <dt className="eyebrow pt-0.5">Issuer</dt>
         <dd className="min-w-0 truncate">
           {token.issuer ? (

@@ -139,7 +139,7 @@ export default async function PulsePage() {
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
-      <header className="flex flex-col gap-5 border-b pb-10">
+      <header className="flex flex-col gap-5 pb-10">
         <p className="eyebrow">{today}</p>
         <h1 className="display text-4xl leading-[1.05] sm:text-6xl">
           <Greeting />.

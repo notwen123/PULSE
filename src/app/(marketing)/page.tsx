@@ -95,7 +95,7 @@ export default async function Landing() {
             underneath.
           </p>
         </div>
-        <dl className="divide-y border-y">
+        <dl className="rows">
           {CHECKS.map(([t, d]) => (
             <div key={t} className="grid gap-2 py-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
               <dt className="text-[17px] font-semibold">{t}</dt>
@@ -107,7 +107,7 @@ export default async function Landing() {
 
       {/* Receipts */}
       {featured?.p.aggregate && priceReceipt && (
-        <section className="border-y bg-paper">
+        <section className="bg-paper">
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-28 sm:px-6 lg:grid-cols-2 lg:px-10 [&>*]:min-w-0">
             <div className="flex flex-col gap-5">
               <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Every number comes with a receipt you can check.</h2>

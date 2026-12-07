@@ -73,9 +73,9 @@ export default function DevelopersPage() {
         </div>
         <div className="flex flex-col gap-3">
           <p className="eyebrow">Routes</p>
-          <div className="overflow-hidden rounded-2xl border bg-paper">
+          <div className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
             {ROUTES.map(([r, d]) => (
-              <div key={r} className="border-b px-4 py-3 last:border-b-0">
+              <div key={r} className="px-4 py-3">
                 <code className="font-mono text-[12px]">{r}</code>
                 <p className="mt-0.5 text-xs text-muted-foreground">{d}</p>
               </div>
@@ -90,9 +90,9 @@ export default function DevelopersPage() {
 
       <section className="flex flex-col gap-3">
         <p className="eyebrow">CMC endpoints used</p>
-        <div className="overflow-hidden rounded-2xl border bg-paper">
+        <div className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
           {ENDPOINTS_USED.map((e) => (
-            <div key={e.path} className="grid gap-1 border-b px-4 py-3 last:border-b-0 sm:grid-cols-[18rem_10rem_1fr] sm:items-center sm:gap-4">
+            <div key={e.path} className="grid gap-1 px-4 py-3 sm:grid-cols-[18rem_10rem_1fr] sm:items-center sm:gap-4">
               <code className="font-mono text-[12px]">{e.path}</code>
               <span className="text-sm font-medium">{e.name}</span>
               <span className="text-sm text-muted-foreground">{e.use}</span>

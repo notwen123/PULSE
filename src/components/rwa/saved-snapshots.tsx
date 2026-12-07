@@ -49,11 +49,11 @@ export function SavedSnapshots({ currency, editable = false, emptyHint }: { curr
   return (
     <div className="flex flex-col gap-2">
       {current?.snap && <DataModeBadge mode={current.snap.mode} className="self-start" />}
-      <div className="overflow-hidden rounded-2xl border bg-paper">
+      <div className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
         {saved.map((s) => {
           const r = rows.get(s.rwaId);
           return (
-            <div key={s.rwaId} className="flex items-center gap-4 border-b px-4 py-3.5 last:border-b-0">
+            <div key={s.rwaId} className="flex items-center gap-4 px-4 py-3.5">
               <Link href={`/passport/${s.rwaId}`} className="min-w-0 flex-1">
                 <p className="font-mono text-sm font-medium">{s.symbol}</p>
                 <p className="truncate text-xs text-muted-foreground">{s.name} · rwa_id {s.rwaId}</p>

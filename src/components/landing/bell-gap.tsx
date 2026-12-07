@@ -132,7 +132,7 @@ export function BellGapChart({ g }: { g: BellGap }) {
                 <p className="mt-1 max-w-xs text-[15px] leading-relaxed text-night-text">{s.body}</p>
               </li>
             ))}
-            <li className="list-none border-t border-night-line pt-5">
+            <li className="list-none border-night-line pt-5">
               <Readout progress={p} g={g} />
             </li>
           </ol>

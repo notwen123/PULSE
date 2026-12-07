@@ -33,7 +33,7 @@ export function TryVerify() {
 
   return (
     <div className="surface overflow-hidden">
-      <div className="flex flex-wrap gap-2 border-b p-3">
+      <div className="band flex flex-wrap gap-2 p-3">
         {EXAMPLES.map((e) => (
           <button
             key={e}
@@ -47,7 +47,7 @@ export function TryVerify() {
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-3 border-b px-4 py-2.5">
+      <div className="flex items-center gap-3 px-4 py-2.5">
         <span className="font-mono text-xs text-muted-foreground">GET</span>
         <code className="min-w-0 flex-1 truncate font-mono text-xs">{url}</code>
         <button

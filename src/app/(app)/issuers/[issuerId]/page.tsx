@@ -36,9 +36,9 @@ export default async function IssuerPage({ params }: Props) {
             </div>
             <DataModeBadge mode={result.mode} />
           </div>
-          <div className="overflow-hidden rounded-2xl border bg-paper">
+          <div className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
             {(result.data.tokens ?? []).map((t) => (
-              <div key={t.crypto_id} className="flex items-center gap-4 border-b px-5 py-3.5 last:border-b-0">
+              <div key={t.crypto_id} className="flex items-center gap-4 px-5 py-3.5">
                 <div className="min-w-0 flex-1">
                   <p className="font-mono text-sm font-medium">{t.symbol ?? "—"}</p>
                   <p className="truncate text-xs text-muted-foreground">{t.name ?? "Unnamed token"} · crypto_id {t.crypto_id}</p>

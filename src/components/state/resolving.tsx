@@ -17,9 +17,9 @@ export function Resolving({ label = "Resolving asset" }: { label?: string }) {
         <span className="grid size-12 place-items-center rounded-full border-2 border-pulse bg-paper font-mono text-[9px] tracking-widest text-pulse">RWA</span>
       </div>
       <p className="display text-center text-3xl">{label}…</p>
-      <ol className="overflow-hidden rounded-2xl border bg-paper">
+      <ol className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
         {STEPS.map(([t, e], i) => (
-          <li key={t} className="relative flex items-center justify-between gap-4 overflow-hidden border-b px-4 py-3 last:border-b-0">
+          <li key={t} className="relative flex items-center justify-between gap-4 overflow-hidden px-4 py-3">
             <span className="flex items-center gap-3 text-sm">
               <span className="font-mono text-[10px] text-muted-foreground">0{i + 1}</span>
               {t}

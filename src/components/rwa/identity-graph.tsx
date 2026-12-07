@@ -76,7 +76,7 @@ export function IdentityGraph({ passport, compact = false }: { passport: Passpor
               <div key={g.id ?? "none"} className="reveal flex flex-col" style={d(500 + i * 90)}>
                 <div className="draw mx-auto hidden h-5 w-px bg-foreground/30 sm:block" style={d(480 + i * 90)} aria-hidden />
                 <div className="surface flex flex-1 flex-col p-4">
-                  <div className="flex items-baseline justify-between gap-2 border-b pb-2.5">
+                  <div className="flex items-baseline justify-between gap-2 pb-2.5">
                     <p className="eyebrow">Issuer</p>
                     <span className="font-mono text-[10px] text-muted-foreground">{g.tokens.length} token{g.tokens.length === 1 ? "" : "s"}</span>
                   </div>

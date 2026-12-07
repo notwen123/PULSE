@@ -18,8 +18,8 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-300",
-        scrolled ? "border-b bg-background/85 backdrop-blur-md" : "border-b border-transparent"
+        "sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300",
+        scrolled && "bg-background/85 shadow-[0_12px_32px_-24px_rgb(13_27_46/0.45)] backdrop-blur-md"
       )}
     >
       {children}
@@ -31,7 +31,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
 export function AppTabs() {
   const path = usePathname();
   return (
-    <nav aria-label="App" className="-mb-px flex gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="App" className="-mx-3 flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {NAV.map((n) => {
         const on = isActive(path, n.match);
         return (
@@ -40,8 +40,8 @@ export function AppTabs() {
             href={n.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "shrink-0 border-b-2 py-3 text-sm font-medium transition-colors",
-              on ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+              on ? "bg-foreground/[0.07] text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
             )}
           >
             {n.label}

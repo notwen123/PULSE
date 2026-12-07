@@ -86,7 +86,7 @@ export function ReceiptDocument({ receipt, display, animate = true }: { receipt:
       className="relative flex flex-col bg-paper px-6 pt-6 sm:px-7"
       aria-label={`Data receipt for ${receipt.label}`}
     >
-      <motion.header variants={item} className="flex items-start justify-between gap-4 border-b pb-4">
+      <motion.header variants={item} className="flex items-start justify-between gap-4 pb-4">
         <div>
           <p className="text-lg font-semibold tracking-tight">Data receipt</p>
           <p className="mt-0.5 text-sm text-muted-foreground">{receipt.label}</p>
@@ -101,9 +101,9 @@ export function ReceiptDocument({ receipt, display, animate = true }: { receipt:
         <p className="mt-1 text-4xl font-semibold tracking-tight tabular">{display}</p>
       </motion.div>
 
-      <dl className="border-t">
+      <dl className="rows -mx-3">
         {rows.map(([label, value, mono]) => (
-          <motion.div variants={item} key={label} className="grid grid-cols-[8.5rem_1fr] gap-3 border-b py-2.5 text-sm sm:grid-cols-[10rem_1fr]">
+          <motion.div variants={item} key={label} className="grid grid-cols-[8.5rem_1fr] gap-3 py-2.5 text-sm sm:grid-cols-[10rem_1fr]">
             <dt className="text-muted-foreground">{label}</dt>
             <dd className={cn("min-w-0 break-words", mono && "font-mono text-[12px]")}>{value}</dd>
           </motion.div>

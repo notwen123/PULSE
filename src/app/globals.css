@@ -205,6 +205,24 @@
     @apply font-serif font-normal tracking-[-0.012em];
     text-wrap: balance;
   }
+  /* No hairlines: rows are told apart by a soft alternating tint built from the
+     text colour, so the same class works on paper and in the night bands. */
+  .rows > * {
+    border-radius: var(--radius-chip);
+    padding-inline: 0.75rem;
+  }
+  .rows > *:nth-child(odd) {
+    background: color-mix(in oklch, var(--foreground) 4.5%, transparent);
+  }
+  .rows-table tbody tr:nth-child(odd) > * {
+    background: color-mix(in oklch, var(--foreground) 4%, var(--paper));
+  }
+  .rows-table tbody tr > :first-child { border-radius: var(--radius-chip) 0 0 var(--radius-chip); }
+  .rows-table tbody tr > :last-child { border-radius: 0 var(--radius-chip) var(--radius-chip) 0; }
+  /* A quiet tonal band in place of a ruled header or footer strip. */
+  .band {
+    background: color-mix(in oklch, var(--foreground) 3.5%, transparent);
+  }
   .surface {
     @apply rounded-[var(--radius-panel)] border bg-paper;
   }
@@ -222,9 +240,6 @@
     --risk: #ff7a70;
     --down: #ff7a70;
     --up: #46c98b;
-  }
-  .rule {
-    @apply h-px w-full bg-border;
   }
 }
 

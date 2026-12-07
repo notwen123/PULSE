@@ -95,7 +95,7 @@ export function CommandPalette({ compact = false }: { compact?: boolean }) {
           aria-describedby={undefined}
         >
           <Dialog.Title className="sr-only">Find a tokenized asset</Dialog.Title>
-          <div className="flex items-center gap-3 border-b px-4">
+          <div className="flex items-center gap-3 px-4">
             <Search className="size-4 text-muted-foreground" aria-hidden />
             <input
               autoFocus
@@ -167,7 +167,7 @@ export function CommandPalette({ compact = false }: { compact?: boolean }) {
             ))}
           </div>
 
-          <div className="flex items-center justify-between border-t px-4 py-2 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+          <div className="flex items-center justify-between px-4 py-2 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
             <span>Resolved by /v5/real-world-assets/map</span>
             <span className="flex items-center gap-1">
               Open passport <ArrowRight className="size-3" />

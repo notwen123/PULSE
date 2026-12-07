@@ -4,7 +4,7 @@ import { PulseMark } from "@/components/brand/logo";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-32 border-t">
+    <footer className="mt-32 bg-paper">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
         <div>
           <div className="flex items-center gap-2">

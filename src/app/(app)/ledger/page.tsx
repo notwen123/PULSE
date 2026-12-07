@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Reopen Ledger" };
 
 /** Signed premium with a glyph, so direction never depends on colour. */
-const signed = (bps: number | null) => (bps == null ? "—" : `${bps > 0 ? "▲ +" : bps < 0 ? "▼ " : ""}${(bps / 100).toFixed(2)}%`);
+const signed = (bps: number | null) => (bps == null ? "—" : `${bps > 0 ? "▲ +" : bps < 0 ? "▼" : ""}${(bps / 100).toFixed(2)}%`);
 const miss = (bps: number | null) => (bps == null ? "—" : `${(Math.abs(bps) / 100).toFixed(2)}%`);
 const share = (r: number | null) => (r == null ? "—" : `${Math.round(r * 100)}%`);
 
@@ -41,7 +41,7 @@ export default async function LedgerPage() {
               Over {closures} weekend and holiday closures, token prices missed the next open by a median {miss(result.headline.weekendAbsErrorBps)}, and beat the
               last close as a forecast {share(result.headline.beatCloseRate)} of the time.
             </p>
-            <dl className="grid grid-cols-2 gap-6 border-t border-night-line pt-8 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-6 pt-4 sm:grid-cols-4">
               {(
                 [
                   ["Median miss vs the open", miss(result.headline.weekendAbsErrorBps)],
@@ -66,7 +66,7 @@ export default async function LedgerPage() {
           <section className="flex flex-col gap-4">
             <h2 className="display text-2xl sm:text-3xl">Which issuer&apos;s price predicts the open best</h2>
             <p className="max-w-2xl text-[15px] text-muted-foreground">Median miss across every weekend and overnight window, for each issuer&apos;s tokens. Lower is better.</p>
-            <ol className="divide-y overflow-hidden rounded-[var(--radius-panel)] border bg-paper">
+            <ol className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
               {result.byIssuer.map((i, n) => (
                 <li key={i.issuer} className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-4 px-5 py-3.5">
                   <span className="text-sm text-muted-foreground tabular">{n + 1}</span>
@@ -89,10 +89,10 @@ export default async function LedgerPage() {
                   </Link>
                   <span className="text-[13px] text-muted-foreground">{a.sessions} share sessions</span>
                 </div>
-                <div className="overflow-x-auto rounded-[var(--radius-panel)] border bg-paper">
-                  <table className="w-full min-w-[680px] text-sm">
+                <div className="overflow-x-auto rounded-[var(--radius-panel)] border bg-paper p-2">
+                  <table className="rows-table w-full min-w-[680px] border-separate border-spacing-0 text-sm">
                     <thead className="text-left text-[13px] text-muted-foreground">
-                      <tr className="border-b">
+                      <tr className="">
                         <th scope="col" className="px-4 py-2.5 font-medium">Token</th>
                         <th scope="col" className="px-4 py-2.5 text-right font-medium">Windows</th>
                         <th scope="col" className="px-4 py-2.5 text-right font-medium">Median premium vs open</th>
@@ -103,7 +103,7 @@ export default async function LedgerPage() {
                     </thead>
                     <tbody>
                       {a.tokens.map((t) => (
-                        <tr key={t.cryptoId} className="border-b last:border-b-0">
+                        <tr key={t.cryptoId} className="">
                           <th scope="row" className="px-4 py-3 text-left font-normal">
                             <span className="font-medium">{t.symbol ?? t.cryptoId}</span> <span className="text-muted-foreground">by {t.issuer ?? "unreported issuer"}</span>
                             {t.stats.unit !== 1 && <span className="ml-1 text-brass">(1 token = {t.stats.unit} shares)</span>}

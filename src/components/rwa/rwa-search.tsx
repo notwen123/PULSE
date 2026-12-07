@@ -169,7 +169,7 @@ export function RwaSearch({ variant = "hero", autoFocus = false }: { variant?: "
               </button>
             ))}
             {state.status === "done" && results.length > 0 && (
-              <p className="border-t px-4 py-2 text-xs text-muted-foreground">
+              <p className="px-4 py-2 text-xs text-muted-foreground">
                 Resolved by /v5/real-world-assets/map {state.mode === "demo" && "· demo data"}
               </p>
             )}

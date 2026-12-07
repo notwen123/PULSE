@@ -21,7 +21,7 @@ export function AfterTheBell({ rwaId }: { rwaId: number }) {
     <>
       {g === null ? <div className="h-[70vh] animate-pulse" aria-busy /> : g ? <BellGapChart g={g} /> : <div className="h-24" />}
       {h && h.weekendAbsErrorBps != null && b && (
-        <div className="grid gap-12 border-t border-night-line pt-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="grid gap-12 border-night-line pt-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">
             <h2 className="display text-4xl leading-[1.1] sm:text-5xl">
               Over the last {closures} weekend and holiday closures, token prices missed the next open by a median {pct(h.weekendAbsErrorBps)}.
@@ -40,7 +40,7 @@ export function AfterTheBell({ rwaId }: { rwaId: number }) {
           </div>
           <div>
             <p className="text-sm text-night-muted">Median miss against the reopen, by issuer</p>
-            <ol className="mt-3 divide-y divide-night-line border-y border-night-line">
+            <ol className="rows mt-3 -mx-3">
               {b.byIssuer.slice(0, 6).map((i) => (
                 <li key={i.issuer} className="flex items-baseline justify-between gap-4 py-3 text-[15px]">
                   <span>{i.issuer}</span>

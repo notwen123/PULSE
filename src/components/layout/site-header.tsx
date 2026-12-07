@@ -21,7 +21,7 @@ export async function SiteHeader() {
             <ThemeToggle />
           </div>
         </div>
-        <div className="border-t">
+        <div className="">
           <AppTabs />
         </div>
       </div>
