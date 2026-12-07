@@ -23,7 +23,7 @@ export function AfterTheBell({ rwaId }: { rwaId: number }) {
       {h && h.weekendAbsErrorBps != null && b && (
         <div className="grid gap-12 border-night-line pt-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">
-            <h2 className="display text-4xl leading-[1.1] sm:text-5xl">
+            <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">
               Over the last {closures} weekend and holiday closures, token prices missed the next open by a median {pct(h.weekendAbsErrorBps)}.
             </h2>
             <p className="max-w-xl text-[17px] leading-relaxed text-night-muted">
@@ -31,7 +31,7 @@ export function AfterTheBell({ rwaId }: { rwaId: number }) {
               opened. The token beat the last close as a forecast {h.beatCloseRate == null ? "—" : `${Math.round(h.beatCloseRate * 100)}%`} of the time, so it carries
               real information. It just isn&apos;t the price until the bell says so.
             </p>
-            <Link href="/ledger" className="self-start rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
+            <Link href="/ledger" className="self-start press rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
               See every window
             </Link>
             <p className="text-[13px] text-night-muted">

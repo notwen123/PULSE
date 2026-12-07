@@ -64,7 +64,7 @@ export default async function LedgerPage() {
           </section>
 
           <section className="flex flex-col gap-4">
-            <h2 className="display text-2xl sm:text-3xl">Which issuer&apos;s price predicts the open best</h2>
+            <h2 className="rise-in display text-2xl sm:text-3xl">Which issuer&apos;s price predicts the open best</h2>
             <p className="max-w-2xl text-[15px] text-muted-foreground">Median miss across every weekend and overnight window, for each issuer&apos;s tokens. Lower is better.</p>
             <ol className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
               {result.byIssuer.map((i, n) => (
@@ -80,7 +80,7 @@ export default async function LedgerPage() {
           </section>
 
           <section className="flex flex-col gap-10">
-            <h2 className="display text-2xl sm:text-3xl">Every token, graded</h2>
+            <h2 className="rise-in display text-2xl sm:text-3xl">Every token, graded</h2>
             {result.assets.map((a) => (
               <div key={a.rwaId} className="flex flex-col gap-3">
                 <div className="flex items-baseline justify-between gap-4">

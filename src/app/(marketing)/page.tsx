@@ -68,12 +68,12 @@ export default async function Landing() {
       </section>
 
       {/* After the bell */}
-      <section className="night relative isolate overflow-clip">
-        <div className="relative h-[68vh] min-h-[460px]">
-          <Image src="/photos/nyse-night.jpg" alt="The New York Stock Exchange at night, its columns lit, the street empty" fill priority={false} sizes="100vw" className="object-cover object-[50%_35%]" />
+      <section className="night night-curve isolate overflow-clip">
+        <div className="parallax-band relative h-[68vh] min-h-[460px]">
+          <Image src="/photos/nyse-night.jpg" alt="The New York Stock Exchange at night, its columns lit, the street empty" fill priority={false} sizes="100vw" className="parallax-photo object-cover object-[50%_35%]" />
           <div className="absolute inset-0 bg-gradient-to-b from-night/30 via-night/55 to-night" aria-hidden />
           <div className="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-10">
-            <h2 className="display max-w-3xl text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">The bell stops at 4 PM. The tokens don&apos;t.</h2>
+            <h2 className="rise-in display max-w-3xl text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">The bell stops at 4 PM. The tokens don&apos;t.</h2>
             <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-night-muted">
               The US stock market is closed for about 135 of the 168 hours in a week. Here is its most recent closure for Tesla, hour by hour. Scroll to watch it unfold.
             </p>
@@ -89,7 +89,7 @@ export default async function Landing() {
       {/* What gets checked */}
       <section className="mx-auto grid max-w-7xl gap-12 px-4 py-28 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:px-10">
         <div className="flex flex-col gap-4">
-          <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Four checks, one answer.</h2>
+          <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Four checks, one answer.</h2>
           <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
             Pick a token, buy or sell, and an amount. AfterBell returns one verdict, from &ldquo;Fair now&rdquo; to &ldquo;Can&apos;t exit at this size&rdquo;, with the evidence
             underneath.
@@ -110,7 +110,7 @@ export default async function Landing() {
         <section className="bg-paper">
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-28 sm:px-6 lg:grid-cols-2 lg:px-10 [&>*]:min-w-0">
             <div className="flex flex-col gap-5">
-              <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Every number comes with a receipt you can check.</h2>
+              <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Every number comes with a receipt you can check.</h2>
               <p className="max-w-lg text-[17px] leading-relaxed text-muted-foreground">
                 Tap any figure to see the exact CoinMarketCap call and field it came from, when CMC updated it, when PULSE fetched it, what it cost, and a SHA-256
                 fingerprint of the response. PULSE serves that exact response too, so you can recompute the hash yourself.
@@ -129,11 +129,11 @@ export default async function Landing() {
       {/* Weekly rhythm */}
       <section className="mx-auto grid max-w-7xl gap-12 px-4 py-28 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:px-10">
         <div className="flex flex-col gap-4">
-          <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Your week, graded at the reopen.</h2>
+          <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Your week, graded at the reopen.</h2>
           <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
             Pulse shows what last weekend cost token buyers, lets you call Monday&apos;s open, and counts what waiting saved you. It rewards checking, never trading.
           </p>
-          <Link href="/pulse" className="mt-2 self-start rounded-full bg-action px-5 py-2.5 text-sm font-medium text-action-foreground">
+          <Link href="/pulse" className="mt-2 self-start press rounded-full bg-action px-5 py-2.5 text-sm font-medium text-action-foreground">
             Open Pulse
           </Link>
         </div>
@@ -144,12 +144,12 @@ export default async function Landing() {
       <section className="night">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:px-10 [&>*]:min-w-0">
           <div className="flex flex-col gap-4">
-            <h2 className="display text-4xl leading-[1.1] sm:text-5xl">Agents trade at 3 AM. Give them the check.</h2>
+            <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Agents trade at 3 AM. Give them the check.</h2>
             <p className="max-w-lg text-[17px] leading-relaxed text-night-muted">
               The same verdict, evidence and receipts as JSON, and as an MCP server with four tools: pre-trade check, market session, issuer door and reopen grade.
               The CMC key stays on the server.
             </p>
-            <Link href="/developers" className="self-start rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
+            <Link href="/developers" className="self-start press rounded-full border border-night-line px-5 py-2.5 text-sm font-medium hover:border-night-text">
               Read the developer guide
             </Link>
           </div>

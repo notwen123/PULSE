@@ -94,7 +94,8 @@ export function detectUnit(ratio: number): number {
 }
 
 const pct = (f: number) => `${f >= 0 ? "+" : ""}${(f * 100).toFixed(2)}%`;
-const usd = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: v >= 100 ? 2 : 4 })}`;
+const usd = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: v >= 100 ? 2 : 4 })}`;
+const STATE: Record<string, string> = { pre: "pre-market", after: "after-hours", overnight: "overnight", weekend: "weekend", holiday: "holiday" };
 
 /** The worse side of fair for this order: buyers hurt by a premium, sellers by a discount. */
 const adverse = (premium: number, side: Side) => (side === "buy" ? premium : -premium);
@@ -116,7 +117,7 @@ export function preTradeCheck(input: CheckInput): CheckResult {
     ...extra,
   });
 
-  rows.push({ label: "US session", value: session.open ? "Regular session open" : `Closed (${session.state}), opens ${formatEt(session.nextOpen)}` });
+  rows.push({ label: "US session", value: session.open ? "Regular session open" : `Closed (${STATE[session.state] ?? session.state}), opens ${formatEt(session.nextOpen)}` });
   if (token.price == null) return done("NO_PRICE", "CMC returned no price for this token, so there is nothing to check.");
   rows.push({ label: "Token price (CMC)", value: usd(token.price) });
 
@@ -145,7 +146,7 @@ export function preTradeCheck(input: CheckInput): CheckResult {
   }
 
   const impact = priceImpact(sizeUsd, token.liquidityUsd);
-  if (impact != null) rows.push({ label: `Impact at ${usd(sizeUsd)}`, value: pct(-impact).replace("-", "") });
+  if (impact != null) rows.push({ label: `Impact at $${sizeUsd.toLocaleString("en-US")}`, value: pct(-impact).replace("-", "") });
   if (impact != null && impact > MAX_IMPACT) {
     return done("CANT_EXIT_AT_SIZE", `A ${usd(sizeUsd)} order would move this pool about ${(impact * 100).toFixed(1)}%.`, { premium, impact });
   }
