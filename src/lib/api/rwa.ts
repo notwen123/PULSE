@@ -141,7 +141,10 @@ async function fetchInfo(rwaId: number): Promise<CmcResult<CmcRwaInfoData>> {
     if (!rows.length) throw new CmcError("not_found", "Not in demo data", RWA.info);
     return demoResult(RWA.info, { rwa_id: String(rwaId) }, { rwa_assets: rows });
   }
-  return cmcGet<CmcRwaInfoData>(RWA.info, { rwa_id: String(rwaId) }, { revalidate: 900 });
+  // CMC answers an unknown rwa_id with HTTP 400; to a caller that is "not found".
+  return cmcGet<CmcRwaInfoData>(RWA.info, { rwa_id: String(rwaId) }, { revalidate: 900 }).catch((e: unknown) => {
+    throw e instanceof CmcError && e.kind === "bad_request" ? new CmcError("not_found", "No RWA with this rwa_id", RWA.info) : e;
+  });
 }
 
 async function fetchQuotes(rwaIds: number[], currency: string): Promise<CmcResult<CmcRwaQuoteData>> {

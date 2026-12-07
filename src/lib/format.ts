@@ -20,6 +20,8 @@ export function formatCompactMoney(value: number | null | undefined, currency = 
     style: "currency",
     currency: currency.toUpperCase(),
     notation: "compact",
+    // Explicit on both ends: Node 22's ICU pads compact values ("$82.10M") unless told otherwise.
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(value);
 }

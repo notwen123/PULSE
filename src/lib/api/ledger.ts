@@ -181,7 +181,7 @@ export async function buildLedgerBasket(size = 6): Promise<LedgerBasket> {
   const issuers = new Map<string, number[]>();
   for (const t of tokens) {
     const k = t.issuer ?? "Unknown issuer";
-    issuers.set(k, [...(issuers.get(k) ?? []), ...t.windows.map((w) => Math.abs(w.medianPremiumBps))]);
+    issuers.set(k, [...(issuers.get(k) ?? []), ...t.windows.filter((w) => w.kind === "weekend").map((w) => Math.abs(w.medianPremiumBps))]);
   }
   return {
     live: true,

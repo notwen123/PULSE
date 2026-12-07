@@ -110,3 +110,16 @@ export function summarize(windows: GradedWindow[], unit = 1): LedgerStats {
     unit,
   };
 }
+
+/**
+ * Calibrate the closed-market fair band from graded history: the band that
+ * covered `coverage` of past misses against the next open, never below `floor`.
+ * Returns the band (fraction) and the share of windows it actually covers.
+ */
+export function calibratedBand(missesBps: number[], floor: number, coverage = 0.8): { band: number; covered: number; windows: number } | null {
+  const xs = missesBps.map(Math.abs).filter(Number.isFinite).sort((a, b) => a - b);
+  if (xs.length < 20) return null;
+  const q = xs[Math.min(xs.length - 1, Math.ceil(coverage * xs.length) - 1)] / 10_000;
+  const band = Math.max(floor, q);
+  return { band, covered: xs.filter((x) => x / 10_000 <= band).length / xs.length, windows: xs.length };
+}

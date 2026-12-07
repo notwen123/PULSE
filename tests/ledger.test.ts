@@ -53,3 +53,17 @@ describe("barsFromKline (live CMC DEX candle shape)", async () => {
     expect(barsFromKline({}, 1)).toEqual([]);
   });
 });
+
+describe("calibratedBand", async () => {
+  const { calibratedBand } = await import("@/lib/ledger");
+  it("widens the band to cover 80% of past misses, never below the floor", () => {
+    const misses = Array.from({ length: 100 }, (_, i) => i * 5); // 0..495 bps
+    const c = calibratedBand(misses, 0.02)!;
+    expect(c.band).toBeCloseTo(0.0395, 4); // 80th percentile = 395 bps
+    expect(c.covered).toBeCloseTo(0.8, 2);
+    expect(calibratedBand(misses.map((m) => m / 10), 0.02)!.band).toBe(0.02); // floor wins
+  });
+  it("needs enough history", () => {
+    expect(calibratedBand([10, 20, 30], 0.02)).toBeNull();
+  });
+});

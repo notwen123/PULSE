@@ -130,6 +130,8 @@ export interface ReferencePrice {
   extendedAt: string | null;
   currency: string;
   receipt: EvidenceReceipt;
+  /** Receipt for the extended-hours print, when there is one. */
+  extendedReceipt: EvidenceReceipt | null;
 }
 
 export interface Passport {

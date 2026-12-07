@@ -6,6 +6,7 @@ import { canonicalJson } from "@/lib/receipt";
 
 const KEYLESS = new Set(["/v3/fear-and-greed/latest", "/v1/altcoin-season-index/latest", "/v1/dex/token/pools", "/v1/k-line/candles"]);
 const ALLOWED = new Set<string>(ENDPOINTS_USED.map((e) => e.path));
+const NO_PARAMS = new Set(["/v3/fear-and-greed/latest", "/v1/altcoin-season-index/latest", "/v1/global-metrics/quotes/latest"]);
 
 /**
  * GET /api/evidence?endpoint=/v5/real-world-assets/quotes/latest&params=rwa_id%3D14%26convert%3DUSD&hash=…
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest) {
   const rawParams = sp.get("params") ?? "";
   if (!ALLOWED.has(endpoint)) return badRequest("endpoint must be one PULSE uses (see /developers)");
   if (rawParams.length > 512) return badRequest("params too long");
+  if (!rawParams && !NO_PARAMS.has(endpoint)) return badRequest("params is required for this endpoint: the URL-encoded query string of the original call");
   const params = Object.fromEntries(new URLSearchParams(rawParams));
   try {
     // A long revalidate makes this read the existing cache entry rather than force a refetch.

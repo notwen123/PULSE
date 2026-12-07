@@ -71,7 +71,7 @@ export default async function LedgerPage() {
                 [
                   ["Median miss vs the open", miss(result.headline.weekendAbsErrorBps)],
                   ["Median premium buyers paid", signed(result.headline.weekendPremiumBps)],
-                  ["Closed windows graded", String(result.headline.weekendWindows)],
+                  ["Weekend and holiday windows graded", String(result.headline.weekendWindows)],
                   ["Tokens", String(result.headline.tokens)],
                 ] as const
               ).map(([k, v]) => (
@@ -90,7 +90,7 @@ export default async function LedgerPage() {
 
           <section className="flex flex-col gap-4">
             <h2 className="rise-in display text-2xl sm:text-3xl">Which issuer&apos;s price predicts the open best</h2>
-            <p className="max-w-2xl text-[15px] text-muted-foreground">Median miss across every weekend and overnight window, for each issuer&apos;s tokens. Lower is better.</p>
+            <p className="max-w-2xl text-[15px] text-muted-foreground">Median miss against the next open across weekend and holiday closures, for each issuer&apos;s tokens. Lower is better.</p>
             <ol className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
               {result.byIssuer.map((i, n) => (
                 <li key={i.issuer} className="grid grid-cols-[2rem_1fr_auto] items-baseline gap-4 px-5 py-3.5">

@@ -2,7 +2,10 @@ import "server-only";
 import { marketSession, type MarketSession } from "@/lib/session";
 import type { EvidenceReceipt } from "@/lib/types";
 import { access, doorFor, type Access, type Door, type Region } from "@/lib/doors";
-import { preTradeCheck, type CheckResult, type Side } from "@/lib/verdict";
+import { CLOSED_BAND, preTradeCheck, type CheckResult, type Side } from "@/lib/verdict";
+import { calibratedBand } from "@/lib/ledger";
+import { LEDGER_SNAPSHOT, type LedgerBasket } from "./ledger";
+import { readSnapshot } from "./snapshot";
 import { CmcError } from "./cmc";
 import { tokenDepth } from "./dex";
 import { getPassport } from "./rwa";
@@ -32,8 +35,16 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     : [...priced].sort((a, b) => (b.marketCap ?? 0) - (a.marketCap ?? 0))[0];
   if (!token) throw new CmcError("not_found", "crypto_id is not a tracked token of this RWA", "/v5/real-world-assets/quotes/latest");
 
-  const depth = await tokenDepth(token.contracts).catch(() => null);
   const session = marketSession(opts.now);
+  // While the market is shut, calibrate the fair band from how far closed-market prices actually missed the next open.
+  const kind = session.state === "weekend" || session.state === "holiday" ? "weekend" : "overnight";
+  const [depth, ledger] = await Promise.all([
+    tokenDepth(token.contracts).catch(() => null),
+    session.open ? Promise.resolve(null) : readSnapshot<LedgerBasket>(LEDGER_SNAPSHOT).catch(() => null),
+  ]);
+  const calib = ledger
+    ? calibratedBand(ledger.data.assets.flatMap((a) => a.tokens.flatMap((t) => t.windows.filter((w) => w.kind === kind).map((w) => w.medianPremiumBps))), CLOSED_BAND)
+    : null;
   const verdict = preTradeCheck({
     token: { cryptoId: token.cryptoId, symbol: token.symbol, issuer: token.issuer?.name ?? null, price: token.price, liquidityUsd: depth?.liquidityUsd },
     // ponytail: sibling depth unknown (one DEX call per chain per token); a sibling switch assumes it can absorb the order.
@@ -42,9 +53,20 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     session,
     side: opts.side,
     sizeUsd: opts.sizeUsd,
+    volBand: calib ? calib.band - CLOSED_BAND : undefined,
   });
+  if (calib) {
+    const at = verdict.rows.findIndex((r) => r.label.startsWith("Premium vs share"));
+    verdict.rows.splice(at + 1, 0, {
+      label: "Closed-market band",
+      value: `±${(calib.band * 100).toFixed(1)}% covers ${Math.round(calib.covered * 100)}% of ${calib.windows} graded ${kind === "weekend" ? "weekend and holiday" : "overnight"} closures (Reopen Ledger)`,
+    });
+  }
   if (depth?.liquidityUsd != null) {
-    verdict.rows.push({ label: "Deepest pool", value: `${depth.venue ?? "DEX"} on ${depth.platform ? depth.platform[0].toUpperCase() + depth.platform.slice(1) : "chain n/a"} (${depth.pools} pools seen)` });
+    verdict.rows.push({
+      label: "Deepest pools",
+      value: `${depth.poolsUsed} on ${depth.platform ? depth.platform[0].toUpperCase() + depth.platform.slice(1) : "chain n/a"}, led by ${depth.venue ?? "a DEX"} ($${Math.round(depth.liquidityUsd).toLocaleString("en-US")} combined, ${depth.pools} pools seen)`,
+    });
     if (depth.volume24hUsd != null) {
       verdict.rows.push({
         label: "Pool 24h volume",
@@ -67,7 +89,12 @@ export async function checkTrade(opts: { rwaId: number; cryptoId?: number; side:
     sizeUsd: opts.sizeUsd,
     session,
     verdict,
-    receipts: { tokenPrice: token.priceReceipt, reference: p.reference?.receipt ?? null, depth: depth?.receipt ?? null },
+    // The verdict compares against the extended-hours print while the market is closed; its receipt must match.
+    receipts: {
+      tokenPrice: token.priceReceipt,
+      reference: (!session.open && p.reference?.extendedReceipt) || p.reference?.receipt || null,
+      depth: depth?.receipt ?? null,
+    },
     generatedAt: new Date().toISOString(),
   };
 }

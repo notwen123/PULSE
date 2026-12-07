@@ -28,7 +28,7 @@ type Token = { cryptoId: number; symbol: string | null; issuer: string | null };
 function receiptFor(label: string, r: PreTradeAnswer["receipts"]): EvidenceReceipt | null {
   if (label.startsWith("Token price")) return r.tokenPrice;
   if (label.startsWith("Listed share")) return r.reference;
-  if (label.startsWith("Impact") || label.startsWith("Deepest pool")) return r.depth;
+  if (label.startsWith("Impact") || label.startsWith("Deepest pools")) return r.depth;
   return null;
 }
 

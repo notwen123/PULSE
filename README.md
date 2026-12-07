@@ -31,7 +31,7 @@ Snapshot of **7 Dec 2026, 13:17 UTC**. The live [Reopen Ledger](https://pulse.ze
 
 | | |
 |---|---|
-| **Pre-trade check** | Pick a token, buy or sell, an amount. One verdict: `Fair now`, `Wait for the bell`, `Switch wrapper`, `Can't exit at this size`, `Not what the name says`, `Off fair price now` or `No price`, with the evidence rows and receipts underneath. |
+| **Pre-trade check** | Pick a token, buy or sell, an amount. One verdict: `Fair now`, `Wait for the bell`, `Switch wrapper`, `Too thin for this size`, `Not what the name says`, `Off fair price now` or `No price`, with the evidence rows and receipts underneath. |
 | **Session clock** | Regular, pre-market, after-hours, overnight, weekend or holiday, from the NYSE calendar. A closed market widens the fair band and says so. |
 | **Exit check** | Depth of the token's deepest DEX pool and the price impact of your order; pools with no trades in 24 hours are flagged. |
 | **Issuer door** | What you legally hold (SEC custodial vs synthetic), how to redeem, minimums, and whether it's open where you live. Sourced to issuer documents, dated. |

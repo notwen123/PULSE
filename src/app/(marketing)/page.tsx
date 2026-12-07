@@ -8,6 +8,7 @@ import { RwaSearch } from "@/components/rwa/rwa-search";
 import { SessionClock } from "@/components/session-clock";
 import { VerdictTicket } from "@/components/landing/verdict-ticket";
 import { AfterTheBell } from "@/components/landing/after-the-bell";
+import { LedgerLine } from "@/components/landing/ledger-line";
 import { ReceiptDocument } from "@/components/receipt/truth-receipt";
 import { WeekendTax } from "@/components/pulse/weekend-tax";
 
@@ -71,6 +72,7 @@ export default async function Landing() {
             issuer&apos;s terms, and shows you the receipt for every number.
           </p>
           <RwaSearch />
+          <LedgerLine />
           <p className="text-sm text-muted-foreground">
             Building an agent?{" "}
             <Link href="/developers" className="font-medium text-action hover:underline">
@@ -111,7 +113,7 @@ export default async function Landing() {
         <div className="flex flex-col gap-4">
           <h2 className="rise-in display text-4xl leading-[1.1] sm:text-5xl">Four checks, one answer.</h2>
           <p className="max-w-md text-[17px] leading-relaxed text-muted-foreground">
-            Pick a token, buy or sell, and an amount. AfterBell returns one verdict, from &ldquo;Fair now&rdquo; to &ldquo;Can&apos;t exit at this size&rdquo;, with the evidence
+            Pick a token, buy or sell, and an amount. AfterBell returns one verdict, from &ldquo;Fair now&rdquo; to &ldquo;Too thin for this size&rdquo;, with the evidence
             underneath.
           </p>
         </div>

@@ -69,15 +69,19 @@ export async function getReference(symbol: string): Promise<ReferencePrice | nul
   const closes = r.indicators?.quote?.[0]?.close ?? [];
   let extended: number | null = null;
   let extendedAt: string | null = null;
+  let extendedIndex = -1;
   for (let i = ts.length - 1; i >= 0; i--) {
     const v = num(closes[i]);
     if (v == null) continue;
     if (ts[i] > (r.meta?.regularMarketTime ?? Infinity)) {
       extended = v;
       extendedAt = iso(ts[i]);
+      extendedIndex = i;
     }
     break;
   }
+  const hash = responseHash(body);
+  const base = { source: "Yahoo Finance" as const, endpoint: url, params, retrievedAt, responseHash: hash, verificationStatus: "external" as const, mode: "live" as const };
 
   return {
     symbol: symbol.toUpperCase(),
@@ -87,18 +91,22 @@ export async function getReference(symbol: string): Promise<ReferencePrice | nul
     extendedAt,
     currency: r.meta?.currency ?? "USD",
     receipt: {
-      source: "Yahoo Finance",
-      endpoint: url,
-      params,
+      ...base,
       label: `${symbol.toUpperCase()} listed share, last regular price`,
       field: "chart.result[0].meta.regularMarketPrice",
       value: regular,
-      retrievedAt,
       sourceTimestamp: regularAt ?? undefined,
-      responseHash: responseHash(body),
-      verificationStatus: "external",
-      mode: "live",
     },
+    extendedReceipt:
+      extended == null
+        ? null
+        : {
+            ...base,
+            label: `${symbol.toUpperCase()} listed share, last extended-hours print`,
+            field: `chart.result[0].indicators.quote[0].close[${extendedIndex}]`,
+            value: extended,
+            sourceTimestamp: extendedAt ?? undefined,
+          },
   };
 }
 

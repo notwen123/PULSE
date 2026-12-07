@@ -152,7 +152,7 @@ export default async function PassportPage({ params, searchParams }: Props) {
             <p className="text-sm text-muted-foreground">{ref ? `${ref.symbol} share, ${session.open ? "live" : ref.extended != null ? "last extended-hours print" : "last close"}` : "Listed share"}</p>
             {ref && refPrice != null ? (
               <>
-                <TruthReceipt receipt={ref.receipt} display={formatMoney(refPrice, ref.currency)}>
+                <TruthReceipt receipt={(!session.open && ref.extendedReceipt) || ref.receipt} display={formatMoney(refPrice, ref.currency)}>
                   <span className="text-4xl font-semibold tracking-tight tabular sm:text-5xl">{formatMoney(refPrice, ref.currency)}</span>
                 </TruthReceipt>
                 <p className="text-xs text-muted-foreground">{formatEt(refAt)}, from the listed market.</p>

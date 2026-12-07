@@ -39,7 +39,7 @@ server.registerTool(
   {
     title: "AfterBell pre-trade check",
     description:
-      "Before buying or selling a tokenized stock: is this token's price real right now (US market session, listed-share reference), can the order exit at this size (DEX depth), is a sibling wrapper better, and what does the token legally represent. Returns a verdict (FAIR_NOW, WAIT_FOR_THE_BELL, SWITCH_WRAPPER, CANT_EXIT_AT_SIZE, NOT_WHAT_THE_NAME_SAYS, OFF_FAIR_NOW, NO_PRICE) with evidence rows and data receipts. A price check, not advice.",
+      "Before buying or selling a tokenized stock: is this token's price real right now (US market session, listed-share reference), can the order fill at this size (depth of the deepest DEX pools), is a sibling wrapper better, and what does the token legally represent. Returns a verdict (FAIR_NOW, WAIT_FOR_THE_BELL, SWITCH_WRAPPER, CANT_EXIT_AT_SIZE, NOT_WHAT_THE_NAME_SAYS, OFF_FAIR_NOW, NO_PRICE) with evidence rows and data receipts. A price check, not advice.",
     inputSchema: {
       ...asset,
       side: z.enum(["buy", "sell"]).default("buy"),

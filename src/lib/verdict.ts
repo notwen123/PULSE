@@ -21,7 +21,7 @@ export const VERDICT_LABEL: Record<VerdictCode, string> = {
   FAIR_NOW: "Fair now",
   WAIT_FOR_THE_BELL: "Wait for the bell",
   SWITCH_WRAPPER: "Switch wrapper",
-  CANT_EXIT_AT_SIZE: "Can't exit at this size",
+  CANT_EXIT_AT_SIZE: "Too thin for this size",
   NOT_WHAT_THE_NAME_SAYS: "Not what the name says",
   OFF_FAIR_NOW: "Off fair price now",
   NO_PRICE: "No price to check",
@@ -148,7 +148,7 @@ export function preTradeCheck(input: CheckInput): CheckResult {
   const impact = priceImpact(sizeUsd, token.liquidityUsd);
   if (impact != null) rows.push({ label: `Impact at $${sizeUsd.toLocaleString("en-US")}`, value: pct(-impact).replace("-", "") });
   if (impact != null && impact > MAX_IMPACT) {
-    return done("CANT_EXIT_AT_SIZE", `A ${usd(sizeUsd)} order would move this pool about ${(impact * 100).toFixed(1)}%.`, { premium, impact });
+    return done("CANT_EXIT_AT_SIZE", `A $${sizeUsd.toLocaleString("en-US")} order would move the deepest pools about ${(impact * 100).toFixed(1)}%. Split it, or use the issuer's door if it's open to you.`, { premium, impact });
   }
 
   const outside = adverse(premium, side) > band;

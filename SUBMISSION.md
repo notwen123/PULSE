@@ -25,7 +25,7 @@ Tokenized stocks trade around the clock. The shares behind them don't: the US ma
 
 ### What it does
 
-AfterBell is a pre-trade check. Pick a token, buy or sell, and an amount. It returns one verdict (`Fair now`, `Wait for the bell`, `Switch wrapper`, `Can't exit at this size`, `Not what the name says`, `Off fair price now` or `No price`), with the evidence underneath:
+AfterBell is a pre-trade check. Pick a token, buy or sell, and an amount. It returns one verdict (`Fair now`, `Wait for the bell`, `Switch wrapper`, `Too thin for this size`, `Not what the name says`, `Off fair price now` or `No price`), with the evidence underneath:
 - the US market session, from the NYSE calendar;
 - the token against the listed share;
 - the price impact of your order on the token's deepest DEX pool;
