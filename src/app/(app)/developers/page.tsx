@@ -75,7 +75,7 @@ export default function DevelopersPage() {
         <TryVerify />
       </section>
 
-      <section className="grid gap-8 lg:grid-cols-2">
+      <section className="grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
         <div className="flex flex-col gap-3">
           <p className="eyebrow">Response shape</p>
           <pre className="overflow-x-auto rounded-2xl border bg-paper p-4 font-mono text-[11.5px] leading-relaxed">{RESPONSE}</pre>
@@ -102,7 +102,7 @@ export default function DevelopersPage() {
         <p className="eyebrow">CMC endpoints used</p>
         <div className="rows rounded-[var(--radius-panel)] border bg-paper p-2">
           {ENDPOINTS_USED.map((e) => (
-            <div key={e.path} className="grid gap-1 px-4 py-3 sm:grid-cols-[18rem_10rem_1fr] sm:items-center sm:gap-4">
+            <div key={e.path} className="grid gap-1 px-4 py-3 sm:grid-cols-[18rem_10rem_1fr] [&>*]:min-w-0 [&>*]:break-words sm:items-center sm:gap-4">
               <code className="font-mono text-[12px]">{e.path}</code>
               <span className="text-sm font-medium">{e.name}</span>
               <span className="text-sm text-muted-foreground">{e.use}</span>
