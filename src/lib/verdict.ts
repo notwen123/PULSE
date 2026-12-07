@@ -149,7 +149,7 @@ export function preTradeCheck(input: CheckInput): CheckResult {
   const impact = priceImpact(sizeUsd, token.liquidityUsd);
   if (impact != null) rows.push({ label: `Impact at $${sizeUsd.toLocaleString("en-US")}`, value: pct(-impact).replace("-", "") });
   if (impact != null && impact > MAX_IMPACT) {
-    return done("CANT_EXIT_AT_SIZE", `A $${sizeUsd.toLocaleString("en-US")} order would move the deepest pools about (constant-product estimate) ${(impact * 100).toFixed(1)}%. Split it, or use the issuer's door if it's open to you.`, { premium, impact });
+    return done("CANT_EXIT_AT_SIZE", `A $${sizeUsd.toLocaleString("en-US")} order would move the deepest pools about ${(impact * 100).toFixed(1)}% (constant-product estimate). Split it, or use the issuer's door if it's open to you.`, { premium, impact });
   }
 
   const outside = adverse(premium, side) > band;
