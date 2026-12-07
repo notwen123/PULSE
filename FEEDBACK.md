@@ -17,7 +17,7 @@ A clean identity model for tokenized assets. `rwa_id` (the asset) and `crypto_id
 
 - The same `data` + `status` envelope as the rest of the Pro API, so one client handles every endpoint.
 - Clear plan and credit notes per endpoint, and an explicit "Growth+" on Market Pairs, so the core flow could avoid it from the start.
-- Keyless `/public-api` access for Fear & Greed and the Altcoin Season Index. Daily Pulse can show real values even before a key is configured.
+- Keyless `/public-api` access for Fear & Greed and the Altcoin Season Index. The Pulse page can show real values even before a key is configured.
 
 ## 4. What was difficult
 
@@ -45,7 +45,7 @@ A clean identity model for tokenized assets. `rwa_id` (the asset) and `crypto_id
 
 ## 7. Rate limits and caching
 
-- No 429 responses were observed while building and testing. The client still handles 429 and `Retry-After` with bounded backoff (2 attempts).
+- In Round 1 no 429s were observed. In Round 2 the Basic key's 30-calls-a-minute limit was hit during bursts of testing, and keyless DEX calls from Cloudflare Workers were rate-limited immediately (§9.5). The client handles 429 and `Retry-After` with bounded backoff (2 attempts), and the heavy work now runs on a schedule.
 - Observed `credit_count` matched the docs: map 0; info, quotes, list, issuers list, issuer, global metrics, fear & greed and altcoin season 1 each.
 - The map pages 250 rows at 0 credits, so PULSE caches the top 1,000 by rank for an hour to support name search ("Apple", "Silver").
 - We cache to match CMC's documented update frequencies: quotes 60s; metadata and issuers 15 min in PULSE, since they change slowly.
@@ -68,7 +68,6 @@ New integrations for Round 2: `/v1/dex/token/pools` (exit check), `/v1/k-line/ca
 5. **Keyless DEX calls from Cloudflare Workers are rate-limited almost immediately.** The keyless pool is per IP, and Workers share egress IPs across customers, so `/public-api/v1/dex/token/pools` returned 429 from the Worker on every attempt. Sending the key fixes it. *Suggestion:* document this for serverless users, or scope keyless limits per key-less client token.
 6. **Two OHLCV shapes in the docs.** The reference describes `/v2/cryptocurrency/ohlcv/historical` with `time_period`/`interval` and `data[id].quotes[]`, while another section describes `interval` values `15m`/`1h`/`1w` and a tuple response with `openTime`/`closeTime`. It was unclear which applies to which version.
 7. **DEX numbers are strings.** `liqUsd` and `v24` in `/v1/dex/token/pools` are decimal strings, and only pools with liquidity carry a top-level `liqUsd`; per-side values sit under `t0`/`t1`. Worth stating in the reference.
-8. **Network note.** On one major Indian ISP's resolver, `pro-api.coinmarketcap.com` resolved to an address that never answers, so local development could not reach the API. Worth knowing for developer onboarding in that region.
 
 Reproduce the new calls:
 

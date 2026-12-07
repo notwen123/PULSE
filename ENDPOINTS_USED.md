@@ -1,6 +1,6 @@
 # CMC endpoints used by PULSE
 
-Every endpoint below is called from `src/lib/api/` through the single server-side client in `src/lib/api/cmc.ts`. Plan and credit notes come from the public CMC reference (checked September 2026). Revalidation values are PULSE's Next.js data-cache settings.
+Every endpoint below is called from `src/lib/api/` through the single server-side client in `src/lib/api/cmc.ts`. Plan and credit notes come from the public CMC reference (checked September 2026; Round 2 rows checked against live responses in December 2026). Revalidation values are PULSE's Next.js data-cache settings.
 
 | Endpoint | Purpose | Where in product | Plan / credits (per CMC docs) | Fields PULSE reads | PULSE cache |
 | --- | --- | --- | --- | --- | --- |
@@ -11,12 +11,12 @@ Every endpoint below is called from `src/lib/api/` through the single server-sid
 | `/v5/real-world-assets/issuers/list` | Issuers | `/issuers`, Passport issuer cards (token counts, website) | Basic+ · 1 credit / request · 30s | `issuers[].{issuer_id,name,num_tokens,website,logo}` | 15 min |
 | `/v5/real-world-assets/issuers` | One issuer + linked tokens | `/issuers/[id]` (issuer → tokens → Passports) | Basic+ · 1 credit / request · 30s | `tokens[].{crypto_id,name,symbol,rwa_id}` | 15 min |
 | `/v2/cryptocurrency/info` | Chain/platform per token | Token cards "Chain", identity graph "Chains" | Basic+ · batched by id | `data[id].platform.name`, `contract_address[].platform.name`, `logo` | 24 h |
-| `/v2/cryptocurrency/ohlcv/historical` | **Round 2.** 90 days of 6-hourly closes per token `crypto_id`, when the plan allows (falls back to k-line candles) | Reopen Ledger (`/ledger`, `/api/ledger`), Weekend Tax | Per CMC docs: historical tier; credits scale with data points (~360 per token) | `data[id].quotes[].{time_close, quote.USD.close}` | 6 h |
+| `/v2/cryptocurrency/ohlcv/historical` | **Round 2.** 90 days of 6-hourly closes per token `crypto_id`, when the plan allows (falls back to k-line candles) | Reopen Ledger (`/ledger`, `/api/ledger`), Weekend Gap | Per CMC docs: historical tier; credits scale with data points (~360 per token) | `data[id].quotes[].{time_close, quote.USD.close}` | Snapshot, rebuilt after each US open |
 | `/v1/k-line/candles` | **Round 2.** 4h DEX candles per token contract (~83 days in 500 candles) | Reopen Ledger, bell gap (the live history source on plans without OHLCV) | 5 credits per call (with key) | `data[]` tuples `[open, high, low, close, volume, openTimeMs, traders]` | Snapshot, rebuilt after each US open |
 | `/v1/dex/token/pools` | **Round 2.** Deepest pool liquidity per token deployment | AfterBell exit check (`/api/check`) | 1 credit with the key (keyless returns 429 from Workers' shared IPs) | `data[].liqUsd` (string), `exn` | 5 min |
-| `/v1/global-metrics/quotes/latest` | Global market context | Daily Pulse | Basic+ · 1 credit | `btc_dominance`, `eth_dominance`, `quote[CUR].{total_market_cap,total_volume_24h,total_market_cap_yesterday_percentage_change}` | 5 min |
-| `/v3/fear-and-greed/latest` | Market mood | Daily Pulse, `/api/verify?q=fear-and-greed` | Basic+ · 1 credit · 15 min; also keyless via `/public-api` | `value`, `value_classification`, `update_time` | 15 min |
-| `/v1/altcoin-season-index/latest` | Market season | Daily Pulse, `/api/verify?q=altcoin-season` | Basic+ · 1 credit · 15 min; also keyless via `/public-api` | `altcoin_index`, `snapshot_time` | 15 min |
+| `/v1/global-metrics/quotes/latest` | Global market context | Pulse page | Basic+ · 1 credit | `btc_dominance`, `eth_dominance`, `quote[CUR].{total_market_cap,total_volume_24h,total_market_cap_yesterday_percentage_change}` | 5 min |
+| `/v3/fear-and-greed/latest` | Market mood | Pulse page, `/api/verify?q=fear-and-greed` | Basic+ · 1 credit · 15 min; also keyless via `/public-api` | `value`, `value_classification`, `update_time` | 15 min |
+| `/v1/altcoin-season-index/latest` | Market season | Pulse page, `/api/verify?q=altcoin-season` | Basic+ · 1 credit · 15 min; also keyless via `/public-api` | `altcoin_index`, `snapshot_time` | 15 min |
 
 ## Not used
 
@@ -30,8 +30,8 @@ CMC has no quote for the listed share behind a tokenized stock. AfterBell's refe
 
 - **Search:** 1 map call (free) plus the cached map index.
 - **Passport:** `info` ∥ `quotes`, then one `/v2/cryptocurrency/info` call for all token ids and the cached Issuers List. At most 4 calls, with no per-token or per-issuer fan-out (issuers come from `tokens[].issuer_id`).
-- **Saved RWAs / Daily Pulse snapshot:** one `quotes` call for all saved `rwa_id`s.
-- **Daily Pulse market:** 3 calls in parallel. Each one fails independently.
+- **Saved RWAs on the Pulse page:** one `quotes` call for all saved `rwa_id`s.
+- **Pulse market context:** 3 calls in parallel. Each one fails independently.
 
 ## Response shapes
 

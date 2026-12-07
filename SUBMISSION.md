@@ -61,14 +61,14 @@ All calls go through one server-only client, `src/lib/api/cmc.ts` (fetch at line
 
 ```json
 { "status": { "timestamp": "2026-12-07T13:46:10.280Z", "error_code": "0", "elapsed": 572, "credit_count": 5 },
-  "data": [[410.03, 411.51, 363.39, 375.30, 2865846.25, 1796630400000, 413], "..."] }
+  "data": ["... 498 earlier candles ...", [410.03, 411.51, 363.39, 375.30, 2865846.25, 1796630400000, 413], "..."] }
 ```
 
 `npm run verify` checks the live site and recomputes 12 saved response hashes with its own code: 17/17 pass.
 
 ### What the API made possible
 
-Stable `rwa_id` and `crypto_id` namespaces put an asset, its nine tokens, eight issuers and every chain on one page. `quotes/latest` returns the aggregate and every wrapper in one call. Contract addresses from `/v2/cryptocurrency/info` join each token to its DEX pools and candles, so the exit check and the Reopen Ledger need no other on-chain provider.
+Stable `rwa_id` and `crypto_id` namespaces put an asset, its tokens, issuers and every chain on one page (Tesla: 10 tokens, 9 issuers, 14 chains). `quotes/latest` returns the aggregate and every wrapper in one call. Contract addresses from `/v2/cryptocurrency/info` join each token to its DEX pools and candles, so the exit check and the Reopen Ledger need no other on-chain provider.
 
 ### Where it got in the way
 

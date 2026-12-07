@@ -54,7 +54,7 @@ Snapshot of **7 Dec 2026, 13:17 UTC**. The live [Reopen Ledger](https://pulse.ze
 
 ```bash
 git clone https://github.com/notwen123/PULSE && cd PULSE && npm ci
-npm run verify   # checks the live site, recomputes receipt hashes independently: 17/17 PASS on 7 Dec 2026
+npm run verify   # 5 live checks (incl. an independent SHA-256 recompute of a live receipt) + 12 saved-evidence hash checks: 17/17 on 7 Dec 2026
 ```
 
 Or with curl:
@@ -105,7 +105,7 @@ A live response, captured 7 Dec 2026 ([`evidence/live/kline-candles.json`](evide
 
 ```json
 { "status": { "timestamp": "2026-12-07T13:46:10.280Z", "error_code": "0", "elapsed": 572, "credit_count": 5 },
-  "data": [[410.03, 411.51, 363.39, 375.30, 2865846.25, 1796630400000, 413], "..."] }
+  "data": ["... 498 earlier candles ...", [410.03, 411.51, 363.39, 375.30, 2865846.25, 1796630400000, 413], "..."] }
 ```
 
 Reproduce it:
@@ -115,11 +115,11 @@ curl -G https://pro-api.coinmarketcap.com/v1/k-line/candles -H "X-CMC_PRO_API_KE
   --data-urlencode platform=solana --data-urlencode address=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB --data-urlencode interval=4h
 ```
 
-All 13 live captures are in [`evidence/live/`](evidence/live/) with the key removed: 12 responses with hashes, which `npm run verify` recomputes, plus the OHLCV plan error.
+All 13 live captures are in [`evidence/live/`](evidence/live/) with the key removed: 12 responses with hashes, which `npm run verify` recomputes from each file, plus the OHLCV plan error.
 
 ## What the API made possible
 
-- **Identity before price.** `rwa_id` and `crypto_id` are separate, stable namespaces, so one page can hold an asset, nine tokens from eight issuers, and every chain they live on, without guessing from tickers.
+- **Identity before price.** `rwa_id` and `crypto_id` are separate, stable namespaces, so one page can hold an asset (Tesla: 10 tokens from 9 issuers on 14 chains, as of 7 Dec 2026) and every chain its tokens live on, without guessing from tickers.
 - **One call for the aggregate and every wrapper.** `quotes/latest` returns the tokenized average and each token's price and issuer together, which makes "this token vs its siblings vs the share" cheap.
 - **On-chain depth and history from the same key.** DEX pools and k-line candles join to the RWA data through each token's contract addresses from `/v2/cryptocurrency/info`, so the exit check and the Reopen Ledger need no other on-chain provider.
 - **Receipts for free.** The standard `status` envelope (`timestamp`, `credit_count`) became the backbone of every receipt.
