@@ -1,509 +1,195 @@
 <div align="center">
 
-<img src="public/brand/pulse-banner.png" alt="PULSE — What exactly are you buying?" width="100%" />
+<img src="public/brand/pulse-banner.png" alt="PULSE" width="100%" />
 
-# PULSE
+# AfterBell by PULSE
 
-### The verification layer for tokenized markets.
+### Know if a tokenized stock's price is real before you trade.
 
-**Every asset explained. Every number comes with a receipt.**
-
-[![Built on CoinMarketCap API](https://img.shields.io/badge/Built%20on-CoinMarketCap%20API-2e7d55?style=for-the-badge)](https://coinmarketcap.com/api/real-world-assets-api/)
-[![Track](https://img.shields.io/badge/Track-Real%20World%20Assets-1b211d?style=for-the-badge)](#)
-[![#BuildwithCMC](https://img.shields.io/badge/%23-BuildwithCMC-1b211d?style=for-the-badge)](#)
-
-![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
-![React](https://img.shields.io/badge/React-19-149eca?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-64%20passing-2e7d55)
-![CMC endpoints](https://img.shields.io/badge/CMC%20endpoints-12-2e7d55)
+[![CI](https://github.com/notwen123/PULSE/actions/workflows/ci.yml/badge.svg)](https://github.com/notwen123/PULSE/actions/workflows/ci.yml)
+[![Health](https://github.com/notwen123/PULSE/actions/workflows/health.yml/badge.svg)](https://github.com/notwen123/PULSE/actions/workflows/health.yml)
+![Track](https://img.shields.io/badge/Track-Real%20World%20Assets-1b211d)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-[**Problem**](#-the-problem) · [**Solution**](#-the-solution) · [**Why it's different**](#-why-pulse-is-different) · [**Impact**](#-impact) · [**Architecture**](#-architecture) · [**Workflows**](#-workflows) · [**Proof**](#-proof-its-all-real) · [**Run it**](#-run-it-locally) · [**Whitepaper**](docs/whitepaper/pulse-whitepaper.pdf)
+**[Live app](https://pulse.zen-web.workers.dev)** · **[Judge it in 60 seconds](JUDGE.md)** · **[For AI agents](https://pulse.zen-web.workers.dev/llms.txt)** · **[API feedback for CMC](FEEDBACK.md)**
 
 </div>
 
----
+Tokenized stocks trade around the clock. The shares behind them don't: the US market is closed for about 135 of the 168 hours in a week. **AfterBell** tells you, before you buy or sell a token like TSLAx or AAPLon, whether its price is real right now, whether you can get out at your size, and how prices like it ended at past reopens. Every number links to the CoinMarketCap API response it came from.
 
-## 🔔 New in Round 2: AfterBell
+## What it found
 
-PULSE entered Round 1 ([build #49280](https://dorahacks.io/build/49280)) as an identity-and-receipts layer. For Round 2 it answers the question that actually costs people money: **"I want to buy or sell $X of this tokenized stock *now*. Is the price real, and can I get out?"** Everything below was built after Round 1, on new CMC integrations.
+Snapshot of **7 Dec 2026, 13:17 UTC**. The live [Reopen Ledger](https://pulse.zen-web.workers.dev/ledger) rebuilds after every US open, so its numbers move.
 
-| New | What it does | CMC data |
-|---|---|---|
-| **Session clock** | Knows whether the US cash market (the "door") is open: regular, pre, after-hours, overnight, weekend, holiday | — |
-| **AfterBell pre-trade check** | One verdict for this token, this size, right now: `FAIR_NOW`, `WAIT_FOR_THE_BELL`, `SWITCH_WRAPPER`, `CANT_EXIT_AT_SIZE`, `NOT_WHAT_THE_NAME_SAYS`, `OFF_FAIR_NOW`, `NO_PRICE`, each with evidence rows and receipts | RWA quotes, `/v2/cryptocurrency/info` contracts, **new:** `/v1/dex/token/pools` (keyless) |
-| **Reopen Ledger** (`/ledger`) | Grades every closed-market token price of the last 90 days against where the share actually reopened, per token and per issuer, and headlines the median weekend premium | **New:** `/v2/cryptocurrency/ohlcv/historical` |
-| **Issuer door registry** | What you legally hold (SEC custodial vs synthetic), how you mint/redeem, minimums, who is excluded, for your region. Dated and sourced to issuer documents; unknowns stay "not stated" | — |
-| **Verifiable receipts** | `/api/evidence` serves the exact CMC response a receipt hashed, so anyone can recompute the SHA-256; receipt times now come from the response `Date` header, not the cache read | All |
-| **Weekly rhythm** (`/pulse`) | Weekend Tax board, Sunday Bell Call graded at Monday's open (streak = weeks called), and a net "patience saved" counter. No trade button, no points for trading | OHLCV history |
-| **MCP server** | `pre_trade_check`, `market_session`, `door_status`, `reopen_grade` for agents (`npm run mcp`) | via the API |
-| **CI** | Lint, 64 tests and build on every push; a weekly live check of every CMC endpoint when a `CMC_API_KEY` secret is set | All |
+- Over **14 weekend and holiday closures**, closed-market prices of **12 tokens** on the top six stock RWAs missed the share's next open by a **median 0.73%** (150 graded windows).
+- They still **beat the last close as a forecast 65% of the time**. The weekend price carries information; it just isn't the price until the bell rings.
+- Weekend buyers paid a median **−0.20%** versus the open: no systematic premium, but wide misses in both directions.
+- By issuer, the median miss was **Backed (xStocks) 0.53%**, **bStocks 0.64%**, **Ondo 0.89%**.
+- Tesla, Thanksgiving weekend: the share closed at **$400.00** and reopened at **$415.02**. TSLAx sat **3.89% under** the reopen all weekend, about as wrong as the stale close (3.62%).
 
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/landing.jpg" alt="Landing: a live AfterBell verdict for TSLAx as the hero" /><br/><sub><b>Landing.</b> The hero is a live check, rendered from real data on every visit.</sub></td>
-<td width="50%"><img src="docs/screenshots/bell-gap.jpg" alt="The bell gap: the share freezes at the close, the token keeps trading, the reopen grades it" /><br/><sub><b>The bell gap.</b> Scroll through the latest US market closure, hour by hour, graded at the reopen.</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/screenshots/afterbell.jpg" alt="AfterBell pre-trade check on the Tesla Passport" /><br/><sub><b>AfterBell.</b> One verdict, the evidence rows, numbered receipts and the issuer's door.</sub></td>
-<td width="50%"><img src="docs/screenshots/ledger.jpg" alt="Reopen Ledger headline and issuer ranking" /><br/><sub><b>Reopen Ledger.</b> 160 closed-market windows on 12 tokens, graded against the next open.</sub></td>
-</tr>
-</table>
-
-**Outside CMC, said plainly:** CMC has no quote for the listed share, so the reference price and the reopen open come from Yahoo Finance's public chart API. They are labelled *Outside CMC* and never marked verified. See [COMPARISON.md](COMPARISON.md) for how this differs from other RWA entries, and [FEEDBACK.md §9](FEEDBACK.md#9-round-2-afterbell-29-nov-2026) for what the API made hard.
-
----
-
-## 👋 Introduction
-
-Tokenized stocks, gold, treasuries and funds are moving on-chain fast. But a ticker is not an instrument. When you search **TSLA** today, you aren't looking at one thing. You're looking at a dozen look-alike tokens, minted by different companies, living on different chains, priced by sources nobody shows you.
-
-**PULSE answers one question before you act: _what exactly are you buying?_**
-
-It resolves any ticker or name to a stable CoinMarketCap identity (`rwa_id`), shows every token, issuer and chain behind that asset on one page (the **RWA Passport**), and attaches a **data receipt** to every important number: the exact CMC endpoint and field it came from, when CMC updated it, when PULSE fetched it, what it cost, and a SHA-256 fingerprint of the response.
-
-> **No number without a source. No missing number dressed up as a real one.**
-
-<div align="center">
-<img src="docs/screenshots/landing.jpg" alt="PULSE landing page with a live Tesla Passport preview" width="92%" />
-<br/><sub>The landing page answers the question immediately: one asset, its RWA ID, its verified price and every token behind it, all from live CoinMarketCap data.</sub>
-</div>
-
----
-
-## 🔥 The problem
-
-**One ticker. Nine different tokens.** These are real CoinMarketCap figures, not an illustration:
+## What it does
 
 | | |
 |---|---|
-| Tokenized real-world assets tracked by CoinMarketCap | **7,942** |
-| Issuers minting them | **25** |
-| Distinct tokens that trade as **Tesla** | **9**, from **8** issuers on **13** chains |
-| Tesla tokens CoinMarketCap returns with **no price at all** | **1** (`TSLA.D` → `price: null`) |
-
-```mermaid
-flowchart LR
-    T(["TSLA ?"]):::q
-    T --> A[TSLAX] & B[TSLA.D]:::bad & C[TSLAon] & D[rTSLA] & E[TSLAB] & F[WTSLAX] & G[TSLA ×3]
-    A --> I1[Backed Assets] & K1[Solana +6 chains]
-    B --> I2[Dinari Assets] & X["price: null"]:::bad
-    C --> I3[Ondo Assets] & K3[Ethereum +3]
-    D --> I4[Reality] & K4[Arbitrum]
-    E --> I5[bStocks] & K5[BNB +1]
-    F --> I1
-    G --> I6[Robinhood · Hyperliquid · NA]
-    classDef q fill:#c2412d,color:#fff,stroke:#c2412d;
-    classDef bad fill:#fde8e4,color:#c2412d,stroke:#c2412d;
-```
-
-Three failures follow, and they hit everyone, not just crypto natives:
-
-1. **No identity.** Nothing tells you which company, issuer or chain a token really points to. Look-alike names make the wrong pick easy.
-2. **No issuer clarity.** The same asset is minted by many companies with different structures. The ticker hides who you are trusting.
-3. **No proof behind the numbers.** Prices show up with no source and no timestamp. Some tokens have no price at all, and interfaces that show `$0.00` or quietly drop them are telling you something false.
-
-**The result:** people buy the wrong instrument, or trust a number nobody can verify.
-
----
-
-## 💊 The solution
-
-**PULSE is the painkiller:** an identity and verification layer built on CoinMarketCap's RWA API.
-
-```mermaid
-flowchart LR
-    S["🔎 Search<br/><sub>any ticker or name</sub>"] --> I["🪪 Identify<br/><sub>one stable rwa_id</sub>"] --> E["🧭 Explain<br/><sub>issuers · tokens · chains</sub>"] --> V["🧾 Verify<br/><sub>a receipt for every number</sub>"]
-    style V fill:#2e7d55,color:#fff,stroke:#2e7d55
-```
-
-| Feature | What it gives you |
-|---|---|
-| **RWA Passport** | The underlying asset, its stable RWA ID, rank, company facts, the tokenized aggregate price, and every token mapped to its issuer and chains. |
-| **Truth Receipt** | Tap any number to see its endpoint, JSON field path, CMC timestamp vs retrieval time, credit cost, SHA-256 response fingerprint and a reproducible `curl`. |
-| **⌘K resolve** | A command palette that resolves any ticker or name through CMC's RWA ID Map (0 credits) and opens its Passport. |
-| **Explain this asset** | A plain-English summary built only from the fields CMC returned. No LLM guessing, no buy/sell language. |
-| **Daily Pulse** | A 60-second briefing: Fear & Greed, Altcoin Season, global market, and the RWAs you saved, each number with its receipt. |
-| **Evidence API** | The same receipts as JSON at `/api/verify`, so scripts and AI agents can verify an answer instead of just repeating it. |
+| **Pre-trade check** | Pick a token, buy or sell, an amount. One verdict: `Fair now`, `Wait for the bell`, `Switch wrapper`, `Can't exit at this size`, `Not what the name says`, `Off fair price now` or `No price`, with the evidence rows and receipts underneath. |
+| **Session clock** | Regular, pre-market, after-hours, overnight, weekend or holiday, from the NYSE calendar. A closed market widens the fair band and says so. |
+| **Exit check** | Depth of the token's deepest DEX pool and the price impact of your order; pools with no trades in 24 hours are flagged. |
+| **Issuer door** | What you legally hold (SEC custodial vs synthetic), how to redeem, minimums, and whether it's open where you live. Sourced to issuer documents, dated. |
+| **Reopen Ledger** | Every closed-market price of the last ~90 days graded against the next open, by token and issuer. |
+| **Receipts you can recompute** | Endpoint, field, CMC timestamp, fetch time, credits and SHA-256 of the response. `/api/evidence` serves that exact response. |
+| **For agents** | JSON API, [OpenAPI 3.1](https://pulse.zen-web.workers.dev/openapi.json), [llms.txt](https://pulse.zen-web.workers.dev/llms.txt), and an MCP server with four tools. |
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/search.jpg" alt="Command palette resolving TSLA to RWA #14" /><br/><sub><b>Search.</b> ⌘K → "TSLA" → resolved by <code>/v5/real-world-assets/map</code> to RWA #14.</sub></td>
-<td width="50%"><img src="docs/screenshots/passport.jpg" alt="Tesla RWA Passport" /><br/><sub><b>RWA Passport.</b> Stable identity, verified aggregate price, company facts from CMC.</sub></td>
+<td width="50%"><img src="docs/screenshots/landing.jpg" alt="Landing: a live AfterBell verdict for TSLAx" /><br/><sub><b>Landing.</b> The hero is a live check rendered from real data on every visit.</sub></td>
+<td width="50%"><img src="docs/screenshots/bell-gap.jpg" alt="The bell gap chart" /><br/><sub><b>The bell gap.</b> Scroll through the latest closure hour by hour, graded at the reopen.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screenshots/identity.jpg" alt="Identity map of issuers, tokens and chains" /><br/><sub><b>Identity map.</b> Underlying asset → RWA ID → each issuer and its tokens → chains.</sub></td>
-<td width="50%"><img src="docs/screenshots/receipt.jpg" alt="Truth Receipt drawer" /><br/><sub><b>Truth Receipt.</b> Endpoint, field, timestamps, credits, SHA-256, "Verified from CMC response".</sub></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/screenshots/pulse.jpg" alt="Daily Pulse briefing" /><br/><sub><b>Daily Pulse.</b> Market sentiment and regime with receipts, plus your saved RWAs.</sub></td>
-<td width="50%"><img src="docs/screenshots/evidence-api.jpg" alt="Evidence API live response" /><br/><sub><b>Evidence API.</b> <code>/api/verify</code> run live: answer + full receipt as JSON.</sub></td>
+<td width="50%"><img src="docs/screenshots/afterbell.jpg" alt="AfterBell pre-trade check" /><br/><sub><b>AfterBell.</b> Verdict, evidence rows, numbered receipts, the issuer's door.</sub></td>
+<td width="50%"><img src="docs/screenshots/ledger.jpg" alt="Reopen Ledger" /><br/><sub><b>Reopen Ledger.</b> Closed-market prices graded against the next open.</sub></td>
 </tr>
 </table>
 
----
-
-## ✨ Why PULSE is different
-
-**Not another price tracker.**
-
-| Capability | Typical tracker | **PULSE** |
-|---|:---:|:---:|
-| Shows a price | ✅ | ✅ |
-| Resolves a ticker to one stable RWA identity | — | ✅ |
-| Maps every token → issuer → chain on one page | — | ✅ |
-| Tells you where **each** number came from (endpoint + field) | — | ✅ |
-| Separates CMC's timestamp from retrieval time | — | ✅ |
-| Response fingerprint + reproducible call | — | ✅ |
-| Never fabricates a missing value; demo data can never show as verified | — | ✅ |
-| Same evidence as JSON for AI agents | — | ✅ |
-
-**Design rules PULSE never breaks:**
-
-- **Identity before price.** Every page and URL is keyed by `rwa_id` (`/passport/14`), never by an ambiguous ticker.
-- **Provenance on every key value.** Receipts are derived from response metadata, not written by hand, so a number cannot carry a receipt for a response it didn't come from.
-- **Absent stays absent.** A field CMC omits renders as "not in CMC data". Nothing is interpolated or defaulted to zero.
-- **Honest modes.** Without an API key, pages show clearly labelled **DEMO DATA**, and receipts read `demo`, never `verified`.
-- **Grounded language.** No buy/sell signals, no risk scores, no "cheapest venue" claims. PULSE explains and verifies; it does not advise.
-
----
-
-## 🌍 Impact
-
-> **Not another dashboard. A painkiller for the biggest confusion in tokenized assets.**
-
-| Who | Before PULSE | With PULSE |
-|---|---|---|
-| **Everyday investors** | Pick between look-alike tickers and hope. | See the real asset, the issuer and the chain *before* clicking buy. |
-| **Builders & AI agents** | Scrape prices with no provenance; agents restate numbers they can't check. | One API call returns the answer plus endpoint, timestamps and a response hash. |
-| **Analysts & researchers** | Manually cross-reference explorers, issuer sites and price feeds. | One Passport per asset, every value traceable to a CMC response. |
-| **Tokenized markets** | Trust erodes when nobody can say what a token represents. | A transparent identity layer on top of CoinMarketCap's RWA data, open to everyone. |
-
-### How it fits into daily life
-
-- **Before you buy:** search the ticker your app showed you. Confirm it's the asset you think it is, see who issued that specific token, and check which chain it lives on.
-- **When a price looks off:** open its receipt and see exactly when CMC last updated it, and whether it's an aggregate across tokens or a single token's price.
-- **Your morning check:** Daily Pulse gives market sentiment, the market regime and your saved RWAs in about a minute.
-- **In your tools:** point a script, a bot or an AI agent at `/api/verify` and get verifiable answers instead of guesses.
-
----
-
-## 🏗 Architecture
-
-```mermaid
-flowchart TB
-    subgraph Client["🖥 Browser (untrusted for secrets)"]
-        U[User] --> UI["Landing · ⌘K · Passport · Daily Pulse"]
-        AG["🤖 Scripts & AI agents"]
-    end
-
-    subgraph Server["🔒 PULSE server (Next.js 16) — the API key never leaves this box"]
-        R["API routes<br/>/api/rwa/* · /api/pulse · /api/receipt · /api/verify"]
-        L["RWA identity layer<br/>search → passport composition"]
-        N["Normalizers<br/>raw CMC → stable types · absent ⇒ null"]
-        RC["Receipts<br/>canonical JSON → SHA-256 · timestamps · credits"]
-        C["CMC client (server-only)<br/>7s timeout · 2 attempts · backoff · 429 · error_code"]
-        R --> L --> C
-        C --> N --> RC --> R
-    end
-
-    subgraph CMC["☁ CoinMarketCap Pro API"]
-        M["/v5/real-world-assets/map"]
-        IN["/v5/real-world-assets/info"]
-        Q["/v5/real-world-assets/quotes/latest"]
-        LS["/v5/real-world-assets/assets/list"]
-        IL["/v5/real-world-assets/issuers/list"]
-        IS["/v5/real-world-assets/issuers"]
-        CI["/v2/cryptocurrency/info"]
-        GM["/v1/global-metrics/quotes/latest"]
-        FG["/v3/fear-and-greed/latest"]
-        AS["/v1/altcoin-season-index/latest"]
-    end
-
-    UI -->|HTTPS| R
-    AG -->|GET /api/verify| R
-    C -->|X-CMC_PRO_API_KEY| CMC
-
-    style Server fill:#eef6f1,stroke:#2e7d55
-    style CMC fill:#f7f7f5,stroke:#1b211d
-```
-
-**Key properties**
-
-- **Bounded cost:** a Passport costs **at most 4 CMC calls**, however many tokens the asset has. Issuers come straight from `tokens[].issuer_id`, so there's no per-issuer fan-out. Identity resolution through the RWA ID Map costs **0 credits**.
-- **Cache aligned to CMC's update frequency:** quotes 60s · metadata and issuers 15 min · crypto metadata 24h · map 5 min (exact) / 1h (name index).
-- **Fails independently:** each data source degrades on its own into a clear "unavailable" state; Daily Pulse streams its first byte in ~0.1s even when CMC is unreachable.
-
----
-
-## 🔁 Workflows
-
-### 1 · Search → RWA Passport
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as User
-    participant UI as PULSE UI
-    participant API as /api/rwa/map
-    participant L as Identity layer
-    participant CMC as CoinMarketCap
-
-    U->>UI: ⌘K "TSLA"
-    UI->>API: GET ?q=TSLA
-    API->>CMC: /v5/real-world-assets/map?symbol=TSLA (0 credits)
-    CMC-->>API: rwa_id 14 · Tesla, Inc. · stock · rank 12
-    API-->>UI: ranked results (exact › prefix › name)
-    U->>UI: open RWA #14
-    UI->>L: getPassport(14)
-    par in parallel
-        L->>CMC: /v5/real-world-assets/info?rwa_id=14
-    and
-        L->>CMC: /v5/real-world-assets/quotes/latest?rwa_id=14
-    end
-    CMC-->>L: metadata · aggregate · 9 tokens with issuer_id
-    par in parallel
-        L->>CMC: /v2/cryptocurrency/info?id=… (one batched call)
-    and
-        L->>CMC: /v5/real-world-assets/issuers/list (cached 15 min)
-    end
-    L-->>UI: Passport: identity · aggregate · tokens → issuers → chains · receipts
-```
-
-### 2 · Every number → its receipt
-
-```mermaid
-flowchart LR
-    R["CMC response"] --> H["canonical JSON<br/>(keys sorted)"] --> S["SHA-256<br/>fingerprint"]
-    R --> F["field path<br/>data.rwa_assets[0].quotes[0]…"]
-    R --> T["status.timestamp /<br/>last_updated"]
-    R --> K["status.credit_count"]
-    S & F & T & K --> RC{{"🧾 Receipt"}}
-    RC --> V{"value?"}
-    V -->|null| UA["unavailable"]
-    V -->|demo mode| DM["demo"]
-    V -->|live value| OK["✅ verified"]
-    style OK fill:#2e7d55,color:#fff
-    style UA fill:#f3f3f0
-    style DM fill:#fff4dc
-```
-
-### 3 · AI agent verification (Evidence API)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant A as AI agent / script
-    participant V as /api/verify
-    participant P as PULSE evidence layer
-    participant CMC as CoinMarketCap
-
-    A->>V: GET ?q=rwa-quote&symbol=GOLD
-    V->>P: resolve symbol → rwa_id → passport
-    P->>CMC: map · quotes (cached per CMC frequency)
-    CMC-->>P: live response
-    P-->>V: value + receipt
-    V-->>A: { answer, value, endpoint, field, cmcTimestamp,<br/>retrievedAt, responseHash, creditCount, verificationStatus }
-    Note over A: The agent can now cite and check the answer,<br/>not just restate it.
-```
-
-### 4 · Daily Pulse: independent, never blank
-
-```mermaid
-flowchart LR
-    P["Daily Pulse"] --> FG["Fear & Greed<br/>/v3 · keyless fallback"]
-    P --> AS["Altcoin Season<br/>/v1 · keyless fallback"]
-    P --> GM["Global metrics<br/>/v1 · key required"]
-    P --> SV["Saved RWAs<br/>one batched quotes call"]
-    FG & AS & GM & SV --> OUT{"each resolves<br/>independently"}
-    OUT -->|ok| RCPT["number + receipt"]
-    OUT -->|fails| NA["explicit 'unavailable'"]
-```
-
----
-
-## 🧪 Proof: it's all real
-
-Every endpoint PULSE depends on was called live against the CoinMarketCap Pro API. Raw responses, each with its SHA-256, are in [`evidence/live/`](evidence/live/). No API key appears in any file.
-
-| Endpoint | HTTP | Credits | CMC `elapsed` |
-|---|:---:|:---:|:---:|
-| `/v5/real-world-assets/map` | ✅ 200 | 0 | 1 ms |
-| `/v5/real-world-assets/info` | ✅ 200 | 1 | 3 ms |
-| `/v5/real-world-assets/quotes/latest` | ✅ 200 | 1 | 5 ms |
-| `/v5/real-world-assets/assets/list` | ✅ 200 | 1 | 10 ms |
-| `/v5/real-world-assets/issuers/list` | ✅ 200 | 1 | 3 ms |
-| `/v5/real-world-assets/issuers` | ✅ 200 | 1 | 4 ms |
-| `/v2/cryptocurrency/info` | ✅ 200 | 1 | 11 ms |
-| `/v1/global-metrics/quotes/latest` | ✅ 200 | 1 | 11 ms |
-| `/v3/fear-and-greed/latest` | ✅ 200 | 1 | 2 ms |
-| `/v1/altcoin-season-index/latest` | ✅ 200 | 1 | 4 ms |
-| **Total** | **10 / 10** | **9** | |
-
-<sub>Captured September 30, 2026 with <code>npm run evidence</code>. <code>elapsed</code> is CMC-reported server time. <code>/v5/real-world-assets/market-pairs/list</code> is intentionally not used (Growth plan and above), and the core flow doesn't need it.</sub>
-
-**Quality gates:** 31 unit tests (normalization of documented *and* live response shapes, `rwa_id` ranking, receipts, deterministic hashing, formatting, null handling) · ESLint + `tsc --noEmit` clean · production build passing.
-
-**What testing against the live API taught us** (full write-up in [FEEDBACK.md](FEEDBACK.md) and the [whitepaper](docs/whitepaper/pulse-whitepaper.pdf)):
-
-- Converted aggregates arrive in a `quotes[]` array; flat fields stay USD, and token prices are always USD. PULSE labels the currency it actually received.
-- Live tokens carry `issuer_id`/`issuer_name`. That let us delete a per-issuer fan-out and bound a Passport at 4 calls.
-- `tradfi_markets[]` items have venue + link but no price, so PULSE never invents one.
-- `status.error_code` is `"0"` (string) on some endpoints and `0` (number) on others; an unknown `rwa_id` returns HTTP 400, not 404.
-
----
-
-## 🚀 Run it locally
+## Verify in 60 seconds
 
 ```bash
-git clone https://github.com/notwen123/PULSE.git
-cd PULSE
-npm install
-cp .env.example .env.local     # add your CMC_API_KEY
-npm run dev                    # http://localhost:3000
+git clone https://github.com/notwen123/PULSE && cd PULSE && npm ci
+npm run verify   # checks the live site, recomputes receipt hashes independently: 17/17 PASS on 7 Dec 2026
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Development server |
-| `npm test` | 31 unit tests (Vitest) |
-| `npm run lint` | ESLint + TypeScript |
-| `npm run build` | Production build |
-| `npm run evidence` | Capture live CMC responses into `evidence/live/` (needs `CMC_API_KEY`) |
+Or with curl:
 
-### Environment variables
+```bash
+curl -s https://pulse.zen-web.workers.dev/api/health            # {"ok":true, ...snapshot ages}
+curl -s "https://pulse.zen-web.workers.dev/api/check?rwa_id=14"  # {"verdict":{"code":"FAIR_NOW",...},"receipts":{...}}
+curl -s "https://pulse.zen-web.workers.dev/api/evidence?endpoint=/v3/fear-and-greed/latest"  # the exact CMC response + its sha256
+```
 
-| Variable | Required | Notes |
-|---|---|---|
-| `CMC_API_KEY` | For live data | CoinMarketCap Pro API key. **Server-side only**, sent as `X-CMC_PRO_API_KEY`. Never prefix with `NEXT_PUBLIC_`. |
-| `CMC_API_BASE_URL` | No | Defaults to `https://pro-api.coinmarketcap.com`. |
+[JUDGE.md](JUDGE.md) maps each judging criterion to the file or link that proves it.
 
-Without a key, PULSE still runs: RWA pages show labelled demo data, and Fear & Greed / Altcoin Season load live through CMC's keyless public API.
+## CoinMarketCap endpoints used
 
-### Deploy to Cloudflare Workers
+| Endpoint | Used for | Cadence | Credits |
+|---|---|---|---|
+| `/v5/real-world-assets/map` | Ticker or name → `rwa_id` | per search, cached 5 min | 0 |
+| `/v5/real-world-assets/info` | Company facts on the Passport | cached 15 min | 1 |
+| `/v5/real-world-assets/quotes/latest` | Every token's price, issuer and the tokenized average | cached 60 s | 1 |
+| `/v5/real-world-assets/assets/list` | All RWAs, the ledger basket | cached 60 s | 1 |
+| `/v5/real-world-assets/issuers/list` | Issuers | cached 15 min | 1 |
+| `/v5/real-world-assets/issuers` | One issuer's tokens | cached 15 min | 1 |
+| `/v2/cryptocurrency/info` | Each token's chains and contract addresses | cached 24 h | 1 |
+| `/v1/dex/token/pools` | **New in Round 2.** Exit depth for the pre-trade check | cached 5 min | 1 |
+| `/v1/k-line/candles` | **New in Round 2.** Closed-market token history for the Reopen Ledger and bell gap | after each US open | 5 |
+| `/v2/cryptocurrency/ohlcv/historical` | **New in Round 2.** Preferred history source; used when the plan allows it | after each US open | — |
+| `/v1/global-metrics/quotes/latest` | Market context on Pulse | cached 5 min | 1 |
+| `/v3/fear-and-greed/latest` | Market context on Pulse | cached 15 min | 1 |
+| `/v1/altcoin-season-index/latest` | Market context on Pulse | cached 15 min | 1 |
 
-Live at **https://pulse.zen-web.workers.dev**. PULSE runs on Workers through the [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare); Next's fetch cache lives in Workers KV behind the regional Cache API, so CMC credits are spent per revalidate window, not per request.
+Full detail, fields read and response shapes: [ENDPOINTS_USED.md](ENDPOINTS_USED.md). The listed share's price is the one input from outside CMC (Yahoo Finance's public chart API); it is labelled `external` and never shown as verified.
 
-1. `npx wrangler login`
-2. `npx wrangler kv namespace create NEXT_INC_CACHE_KV` and put the id in `wrangler.jsonc` (already set for the live deployment).
-3. `npx wrangler secret put CMC_API_KEY`
-4. `npm run deploy` (`npm run preview` runs the same worker locally in workerd).
+## Evidence of a real API call: code and response
 
----
+Every call goes through one server-only client, [`src/lib/api/cmc.ts`](src/lib/api/cmc.ts) (the fetch is at line 105; the response is fingerprinted at line 160):
 
-## 🩺 Operations: how the data stays fresh
+```ts
+res = await fetch(url, {
+  headers,                                   // X-CMC_PRO_API_KEY, server-side only
+  signal: AbortSignal.timeout(TIMEOUT_MS),
+  next: { revalidate: opts.revalidate },
+});
+// ...
+responseHash: responseHash(body),            // sha256 of the canonical JSON envelope
+```
 
-PULSE follows a precompute-and-serve pattern, so no visitor ever waits on a cold rebuild or sees an unlabelled stale number.
+A live response, captured 7 Dec 2026 ([`evidence/live/kline-candles.json`](evidence/live/kline-candles.json), 500 candles, hash reproduces):
+
+```json
+{ "status": { "timestamp": "2026-12-07T13:46:10.280Z", "error_code": "0", "elapsed": 572, "credit_count": 5 },
+  "data": [[410.03, 411.51, 363.39, 375.30, 2865846.25, 1796630400000, 413], "..."] }
+```
+
+Reproduce it:
+
+```bash
+curl -G https://pro-api.coinmarketcap.com/v1/k-line/candles -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" \
+  --data-urlencode platform=solana --data-urlencode address=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB --data-urlencode interval=4h
+```
+
+All 13 live captures are in [`evidence/live/`](evidence/live/) with the key removed: 12 responses with hashes, which `npm run verify` recomputes, plus the OHLCV plan error.
+
+## What the API made possible
+
+- **Identity before price.** `rwa_id` and `crypto_id` are separate, stable namespaces, so one page can hold an asset, nine tokens from eight issuers, and every chain they live on, without guessing from tickers.
+- **One call for the aggregate and every wrapper.** `quotes/latest` returns the tokenized average and each token's price and issuer together, which makes "this token vs its siblings vs the share" cheap.
+- **On-chain depth and history from the same key.** DEX pools and k-line candles join to the RWA data through each token's contract addresses from `/v2/cryptocurrency/info`, so the exit check and the Reopen Ledger need no other on-chain provider.
+- **Receipts for free.** The standard `status` envelope (`timestamp`, `credit_count`) became the backbone of every receipt.
+
+## Where it got in the way
+
+Each item is reproducible; details and repro calls in [FEEDBACK.md](FEEDBACK.md).
+
+1. **No price for the listed share.** `tradfi_markets[]` has venue, ticker and URL but no price, so checking a token against its share needs a source outside CMC. *Suggestion:* add `tradfi_markets[].price` with its own `last_updated`.
+2. **No per-token timestamp in `quotes/latest`.** A frozen token feed looks the same as a live one. *Suggestion:* `tokens[].last_updated`.
+3. **No unit or multiplier per token.** Some wrappers price as N shares and dividend multipliers drift; PULSE infers clean multiples from price ratios. *Suggestion:* `tokens[].units_per_token`.
+4. **OHLCV history is not on the free plan** (`evidence/live/ohlcv-historical-plan-error.json`, error "Your API Key subscription plan doesn't support this endpoint"). PULSE falls back to DEX k-line candles.
+5. **The keyless DEX pool is per IP, and Cloudflare Workers share egress IPs**, so keyless DEX calls from a Worker are rate-limited almost immediately. PULSE sends them with the key.
+6. **Two OHLCV shapes in the docs** (`time_period`/`interval` with `data[id].quotes[]`, and an `openTime`/`closeTime` tuple form); unclear which applies to which version.
+
+## Pre-existing work and what is new
+
+PULSE entered Round 1 ([BUIDL #49280](https://dorahacks.io/build/49280)) as an identity-and-receipts layer: Passports, receipts and an Evidence API. **Everything about trading against the market clock is new in Round 2**, built from 29 Nov 2026 onwards: the session clock, the AfterBell pre-trade check, the exit check on `/v1/dex/token/pools`, the Reopen Ledger and bell gap on `/v1/k-line/candles` (with OHLCV when the plan allows), the issuer door registry, recomputable receipts (`/api/evidence`), the MCP server, the scheduled snapshots and health checks, llms.txt and OpenAPI, and the redesign. The commit-by-commit list, and the command that regenerates it, is in [docs/built-for-round-2.md](docs/built-for-round-2.md). The Round 1 README is archived at [docs/round-1.md](docs/round-1.md).
+
+## For AI agents
+
+- [`/llms.txt`](https://pulse.zen-web.workers.dev/llms.txt) and [`/llms-full.txt`](https://pulse.zen-web.workers.dev/llms-full.txt): what PULSE is, rules for agents, every endpoint with curl examples.
+- [`/openapi.json`](https://pulse.zen-web.workers.dev/openapi.json): OpenAPI 3.1, generated from the same catalog ([`src/lib/api-catalog.ts`](src/lib/api-catalog.ts)).
+- MCP server (stdio, the CMC key stays on PULSE's server):
+
+```bash
+claude mcp add pulse -e PULSE_URL=https://pulse.zen-web.workers.dev -- node mcp/server.mjs
+```
+
+Tools: `pre_trade_check`, `market_session`, `door_status`, `reopen_grade`. Coding agents: start with [AGENTS.md](AGENTS.md).
+
+## How the data stays fresh
 
 | Data | How it's produced | Freshness target |
 |---|---|---|
-| AfterBell check, Passport, token prices | Live per request, CMC responses cached for their documented update windows (60 s quotes, 15 min metadata) | Minutes; every receipt shows CMC's timestamp and when PULSE fetched it |
-| Reopen Ledger, bell-gap chart | Snapshots in Workers KV, rebuilt by a Cloudflare Cron Trigger at 14:45 UTC each weekday, right after the US open makes the last closure gradable (`worker.ts`, `/api/cron/refresh`) | Built after the most recent scheduled run (`src/lib/freshness.ts`) |
+| Pre-trade check, Passport, token prices | Live per request; CMC responses cached for their documented update windows | Minutes; every receipt shows CMC's timestamp and the fetch time |
+| Reopen Ledger, bell gap | Snapshots in Workers KV, rebuilt by a Cron Trigger at 14:45 UTC each weekday ([`worker.ts`](worker.ts), [`/api/cron/refresh`](src/app/api/cron/refresh/route.ts)) | Built after the most recent scheduled run ([`src/lib/freshness.ts`](src/lib/freshness.ts)) |
 
-- **Last known good:** readers always get the latest snapshot with its build time ("Updated 3 hours ago"). If a scheduled run fails, the next reader triggers a background rebuild; an upstream outage means older, labelled data, never an error page.
-- **Health:** `GET /api/health` returns 200 only when every snapshot meets its target (503 otherwise).
-- **Monitoring:** `.github/workflows/health.yml` checks it 45 minutes after each refresh and every 6 hours; a failure emails the repo owner.
-- **Budget:** one cron (of 5 on the Workers free plan); each job runs in its own invocation (own 50-subrequest budget). About 80 CMC credits per weekday.
+Readers always get the last good snapshot with its age ("Updated 3 hours ago"). [`/api/health`](https://pulse.zen-web.workers.dev/api/health) returns 503 when a snapshot misses its target, and [a GitHub Actions monitor](.github/workflows/health.yml) emails the owner.
 
----
+## Architecture
 
-## 🎬 Demo flow (90 seconds)
+```
+Browser / agent ──▶ Cloudflare Worker (Next.js 16 via OpenNext)
+                     ├─ pages + /api/* ──▶ lib/api/cmc.ts ──▶ CoinMarketCap Pro API (key server-side)
+                     │                  └─▶ lib/api/reference.ts ──▶ listed-share price (outside CMC, labelled)
+                     ├─ lib/verdict.ts, ledger.ts, session.ts, doors.ts   (pure, unit-tested)
+                     ├─ Workers KV: CMC response cache + ledger/bell-gap snapshots
+                     └─ Cron 14:45 UTC weekdays ──▶ /api/cron/refresh ──▶ new snapshots
+```
 
-1. Open **`/`** and see the live Tesla Passport preview: RWA #14, the verified price, all 9 tokens.
-2. Press **⌘K**, type **TSLA**, and watch it resolve via the RWA ID Map to **RWA #14**.
-3. On the **Passport**, scroll to **Identity**: Tesla → RWA #14 → 8 issuers → 9 tokens → 13 chains.
-4. Click the **average tokenized price** to open the **Truth Receipt**: endpoint, field, timestamps, credits, SHA-256.
-5. Open **Daily Pulse** for live sentiment and regime, each with a receipt.
-6. Open **Developer** and run `rwa-quote` for GOLD against the live **Evidence API**.
-
----
-
-## 🧭 Evidence API
+## Run it locally
 
 ```bash
-curl 'http://localhost:3000/api/verify?q=rwa-quote&symbol=GOLD'
+npm ci
+cp .env.example .env    # add CMC_API_KEY; without it RWA pages show labelled demo data
+npm run dev             # http://localhost:3000
+npm test                # 68 tests (vitest)
+npm run lint            # eslint + tsc --noEmit
+npm run deploy          # OpenNext build + Cloudflare Workers deploy (wrangler login first)
 ```
 
-```json
-{
-  "query": "rwa-quote",
-  "answer": "Average tokenized price of GOLD: $4,156.57 (aggregate across tracked tokens).",
-  "value": 4156.572288375992,
-  "source": "CoinMarketCap",
-  "endpoint": "/v5/real-world-assets/quotes/latest",
-  "params": { "rwa_id": "1" },
-  "field": "data.rwa_assets[0].quotes[0].average_tokenized_price",
-  "identifier": { "type": "rwa_id", "value": "1" },
-  "retrievedAt": "2026-09-30T19:14:35.720Z",
-  "cmcTimestamp": "2026-09-30T19:12:59.000Z",
-  "responseHash": "<SHA-256 of the canonical CMC response>",
-  "creditCount": 1,
-  "verificationStatus": "verified",
-  "mode": "live"
-}
-```
+## Limits, stated plainly
 
-<sub>Values from the live capture in <code>evidence/live/rwa-quotes-latest.json</code>.</sub>
+- PULSE checks data. It is not investment advice and never places trades.
+- The listed-share price comes from Yahoo Finance's public chart API; a licensed feed would replace it for commercial use.
+- Price impact is a constant-product estimate on the deepest pool; concentrated-liquidity pools and aggregator routing can do better or worse.
+- Issuer doors cover five issuers and are only as current as the date shown (17 Nov 2026); mint/redeem hours are "not stated" because no source gave them.
+- The Reopen Ledger covers the top six stock RWAs and their two largest DEX-traded tokens each.
 
-Queries: `rwa-identity` · `rwa-quote` (by `symbol` or `rwa_id`, optional `convert`) · `fear-and-greed` · `altcoin-season` · `btc-dominance`. PULSE doesn't proxy or replace CMC's MCP server; it adds a provenance layer any agent can call as a plain HTTP tool.
+## Credits
 
----
-
-## 🧱 Tech stack & structure
-
-**Next.js 16 · React 19 · TypeScript (strict) · Tailwind CSS v4 · Radix primitives · Motion · Vitest**. 4,903 lines of TypeScript.
-
-```text
-src/
-├─ app/
-│  ├─ (marketing)/         landing page
-│  ├─ (app)/               Explore · Passport · All RWAs · Issuers · Daily Pulse · Saved · Developer
-│  └─ api/                 rwa/{map,info,quotes,list,issuers,issuer,passport} · pulse · receipt · verify
-├─ lib/
-│  ├─ api/cmc.ts           the only CMC client (server-only, retries, error taxonomy)
-│  ├─ api/rwa.ts           identity layer: search + passport composition
-│  ├─ api/normalizers.ts   raw CMC → stable types (pure, unit-tested)
-│  ├─ receipt.ts           canonical JSON → SHA-256 receipts
-│  └─ api/verify.ts        Evidence API
-├─ components/             passport, receipt, search palette, landing
-tests/                     normalizers · receipts/hashing · formatting/explain
-evidence/live/             real CMC responses with SHA-256
-docs/whitepaper/           PULSE whitepaper (LaTeX + PDF)
-```
-
----
-
-## 📚 Documentation
-
-| Document | What's inside |
-|---|---|
-| [**Whitepaper (PDF)**](docs/whitepaper/pulse-whitepaper.pdf) | Design goals, resolution & evidence calculus, architecture, live evaluation, limitations |
-| [ENDPOINTS_USED.md](ENDPOINTS_USED.md) | Every CMC endpoint: purpose, where it's used, plan/credits, fields read, caching |
-| [FEEDBACK.md](FEEDBACK.md) | Honest API feedback: what was easy, what diverged from the docs, what would help developers |
-| [evidence/live/](evidence/live/) | Raw live CMC responses with capture time and SHA-256 |
-
----
-
-## 🔐 Security
-
-- The CMC key lives only in `src/lib/api/cmc.ts`, which imports `server-only`; the build fails if client code imports it.
-- The key is never logged, never returned by any route, never written into receipts or evidence files.
-- `.env*.local` is git-ignored; `.env.example` holds no values.
-- Route handlers validate `rwa_id`, `issuer_id`, query length, `asset_type` and `convert` before calling CMC.
-
-## ⚖️ Responsible use
-
-PULSE explains CMC-sourced data. It gives no investment advice, no buy/sell signals and no risk scores. A response fingerprint proves which payload a number came from; it does not prove the market value is correct, and the interface says so.
-
-## 📄 License & attribution
-
-MIT, see [LICENSE](LICENSE). This repository began as an open-source MIT-licensed Next.js dashboard scaffold; its CoinGecko data layer and pages were replaced by the CMC RWA product described here. Market data © CoinMarketCap.
-
-<div align="center">
-<br/>
-<img src="public/brand/pulse-logo-light.png" alt="PULSE" width="360" />
-<br/>
-<b>Every asset explained. Every number comes with a receipt.</b>
-<br/><sub>Built for the <b>Build with CMC: API Hackathon</b> · #BuildwithCMC</sub>
-</div>
+Market data from [CoinMarketCap](https://coinmarketcap.com/api/). Photo of the NYSE at night by [Keenan Constance](https://www.pexels.com/@keenan-constance-545154/) on Pexels. Built for [Build with CMC: API Hackathon, Round 2](https://dorahacks.io/hackathon/coinmarketcap-api-202611). MIT licensed.

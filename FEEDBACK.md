@@ -57,24 +57,25 @@ A clean identity model for tokenized assets. `rwa_id` (the asset) and `crypto_id
 3. Document the live `quotes[]` array, the token issuer fields and the `tradfi_markets` item shape in the reference examples.
 4. A machine-readable (OpenAPI) spec for the v5 RWA endpoints.
 
-## 9. Round 2 (AfterBell), 29 Nov 2026
+## 9. Round 2 (AfterBell), updated 7 Dec 2026
 
-New integrations for Round 2: `/v2/cryptocurrency/ohlcv/historical` (Reopen Ledger) and the keyless DEX `/v1/dex/token/pools` (exit check). What we hit while building them:
+New integrations for Round 2: `/v1/dex/token/pools` (exit check), `/v1/k-line/candles` (Reopen Ledger and bell gap) and `/v2/cryptocurrency/ohlcv/historical` (preferred history source when the plan allows). Live captures are in `evidence/live/` (`dex-token-pools.json`, `kline-candles.json`, `ohlcv-historical-plan-error.json`). What we hit, each with a repro:
 
-- **No listed-share quote in the RWA API.** `tradfi_markets[]` carries venue, ticker and `market_url` but no price, so checking a token against its underlying needs a source outside CMC. AfterBell uses Yahoo Finance and labels it "Outside CMC" everywhere. A `tradfi_markets[].price` with its own `last_updated` would remove that dependency.
-- **No per-token freshness in `quotes/latest`.** `tokens[]` has `price` but no `last_updated` (see `evidence/live/rwa-quotes-latest.json`), so a frozen token feed looks identical to a live one. A per-token timestamp is the single most useful field for off-hours checks.
-- **No unit or multiplier per token.** Some wrappers price as N shares, and dividend-reinvesting issuers drift via a multiplier. PULSE infers clean multiples from the price ratio; a documented `units_per_token` field would make that exact.
-- **Two OHLCV shapes in the docs.** The reference describes `/v2/cryptocurrency/ohlcv/historical` with `time_period`/`interval` and `data[id].quotes[]`, while another section describes `interval` values `15m`/`1h`/`1w` and a tuple response with `openTime`/`closeTime`. It was unclear which applies to which version.
-- **DEX pool liquidity is a string** (`liqUsd`), per CMC's own Academy example. PULSE parses it defensively.
-- **Network note.** On one major Indian ISP's resolver, `pro-api.coinmarketcap.com` resolved to an address that never answers, so local development could not reach the API at all. Worth knowing for developer onboarding in that region.
+1. **No listed-share price in the RWA API.** `tradfi_markets[]` carries venue, ticker and `market_url` but no price, so checking a token against its underlying needs a source outside CMC. AfterBell uses Yahoo Finance and labels it "Outside CMC" everywhere. *Suggestion:* `tradfi_markets[].price` with its own `last_updated`.
+2. **No per-token freshness in `quotes/latest`.** `tokens[]` has `price` but no `last_updated` (see `evidence/live/rwa-quotes-latest.json`), so a frozen token feed looks identical to a live one. We use the deepest DEX pool's 24h volume (`v24`) as a proxy. *Suggestion:* `tokens[].last_updated`.
+3. **No unit or multiplier per token.** Some wrappers price as N shares, and dividend-reinvesting issuers drift via a multiplier. PULSE infers clean multiples from the price ratio and warns when CMC's `average_tokenized_price` blends units. *Suggestion:* `tokens[].units_per_token`.
+4. **OHLCV history is not on the configured plan.** `GET /v2/cryptocurrency/ohlcv/historical?id=37004&time_period=hourly&interval=6h&count=20` returns "Your API Key subscription plan doesn't support this endpoint" (`evidence/live/ohlcv-historical-plan-error.json`). PULSE falls back to `/v1/k-line/candles`, which works and costs 5 credits per call.
+5. **Keyless DEX calls from Cloudflare Workers are rate-limited almost immediately.** The keyless pool is per IP, and Workers share egress IPs across customers, so `/public-api/v1/dex/token/pools` returned 429 from the Worker on every attempt. Sending the key fixes it. *Suggestion:* document this for serverless users, or scope keyless limits per key-less client token.
+6. **Two OHLCV shapes in the docs.** The reference describes `/v2/cryptocurrency/ohlcv/historical` with `time_period`/`interval` and `data[id].quotes[]`, while another section describes `interval` values `15m`/`1h`/`1w` and a tuple response with `openTime`/`closeTime`. It was unclear which applies to which version.
+7. **DEX numbers are strings.** `liqUsd` and `v24` in `/v1/dex/token/pools` are decimal strings, and only pools with liquidity carry a top-level `liqUsd`; per-side values sit under `t0`/`t1`. Worth stating in the reference.
+8. **Network note.** On one major Indian ISP's resolver, `pro-api.coinmarketcap.com` resolved to an address that never answers, so local development could not reach the API. Worth knowing for developer onboarding in that region.
 
-Reproduce the two new calls (live capture pending; `npm run evidence` writes them to `evidence/live/`):
+Reproduce the new calls:
 
 ```bash
-curl -G 'https://pro-api.coinmarketcap.com/v2/cryptocurrency/ohlcv/historical' \
-  --data-urlencode 'id=37004' --data-urlencode 'time_period=hourly' --data-urlencode 'interval=6h' \
-  --data-urlencode 'count=20' --data-urlencode 'convert=USD' -H "X-CMC_PRO_API_KEY: $CMC_API_KEY"
+curl -G 'https://pro-api.coinmarketcap.com/v1/k-line/candles' -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" \
+  --data-urlencode platform=solana --data-urlencode address=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB --data-urlencode interval=4h
 
-curl -G 'https://pro-api.coinmarketcap.com/public-api/v1/dex/token/pools' \
-  --data-urlencode 'platform=solana' --data-urlencode 'address=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB'
+curl -G 'https://pro-api.coinmarketcap.com/v1/dex/token/pools' -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" \
+  --data-urlencode platform=solana --data-urlencode address=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB
 ```
