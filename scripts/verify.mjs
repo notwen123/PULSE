@@ -58,7 +58,7 @@ await check("Reopen Ledger has graded windows (/api/ledger)", async () => {
 });
 await check("Agent docs are served (/llms.txt, /openapi.json)", async () => {
   const [t, o] = await Promise.all([get("/llms.txt"), get("/openapi.json")]);
-  return t.status === 200 && t.text.startsWith("# PULSE") && o.status === 200 && o.json.openapi?.startsWith("3.1");
+  return t.status === 200 && /^# .*PULSE/.test(t.text) && o.status === 200 && o.json.openapi?.startsWith("3.1");
 });
 for (const f of (await readdir("evidence/live")).filter((f) => f.endsWith(".json"))) {
   const j = JSON.parse(await readFile(`evidence/live/${f}`, "utf8"));

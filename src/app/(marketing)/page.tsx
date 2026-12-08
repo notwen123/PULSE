@@ -11,6 +11,7 @@ import { AfterTheBell } from "@/components/landing/after-the-bell";
 import { LedgerLine } from "@/components/landing/ledger-line";
 import { ReceiptDocument } from "@/components/receipt/truth-receipt";
 import { WeekendTax } from "@/components/pulse/weekend-tax";
+import { Coverage } from "@/components/landing/coverage";
 
 // Live data on every visit: building it on a machine without CMC access would bake in an empty page.
 export const dynamic = "force-dynamic";
@@ -126,6 +127,8 @@ export default async function Landing() {
           ))}
         </dl>
       </section>
+
+      <Coverage />
 
       {/* Receipts */}
       {featured?.p.aggregate && priceReceipt && (
