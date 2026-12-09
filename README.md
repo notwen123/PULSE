@@ -11,7 +11,7 @@
 ![Track](https://img.shields.io/badge/Track-Real%20World%20Assets-1b211d)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-**[Live app](https://pulse.zen-web.workers.dev)** · **[Judge it in 60 seconds](JUDGE.md)** · **[For AI agents](https://pulse.zen-web.workers.dev/llms.txt)** · **[API feedback for CMC](FEEDBACK.md)**
+**[Live app](https://pulse.zen-web.workers.dev)** · **[Watch the film (3 min)](https://www.youtube.com/watch?v=PFT8FbPk0Cc)** · **[Judge it in 60 seconds](JUDGE.md)** · **[For AI agents](https://pulse.zen-web.workers.dev/llms.txt)** · **[API feedback for CMC](FEEDBACK.md)**
 
 </div>
 

@@ -39,7 +39,7 @@ export function llmsTxt(full = false): string {
     "",
     `> ${SITE.description}`,
     "",
-    `Live: ${SITE.url} · Source: ${SITE.repo} · Built for the CoinMarketCap "Build with CMC" Round 2, Real World Assets track.`,
+    `Live: ${SITE.url} · Video (3 min): https://www.youtube.com/watch?v=PFT8FbPk0Cc · Source: ${SITE.repo} · Built for the CoinMarketCap "Build with CMC" Round 2, Real World Assets track.`,
     "",
     "**The problem:** tokenized stocks trade 24/7, but the US market behind them is shut about 135.5 of 168 hours a week. In those hours nothing live confirms a token's price, and on-chain pools can be too thin to exit. PULSE answers one question before a trade: is this token's price real right now, for my side and size?",
     "",

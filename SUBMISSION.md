@@ -16,7 +16,7 @@ Paste-ready text for the DoraHacks BUIDL page, the X post and the demo video. Fi
 - Live: https://pulse.zen-web.workers.dev
 - Code: https://github.com/notwen123/PULSE
 - Judge in 60 seconds: https://github.com/notwen123/PULSE/blob/main/JUDGE.md
-- Video: (paste the YouTube link)
+- Video: https://www.youtube.com/watch?v=PFT8FbPk0Cc
 - X post: (paste the post link)
 
 ### The problem

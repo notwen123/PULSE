@@ -2,7 +2,7 @@
 
 **One line:** a free pre-trade check for tokenized stocks that tells you whether a token's price is real right now (against the listed share and the US market session), whether you can exit at your size, and how prices like it ended at past reopens, with a recomputable CoinMarketCap receipt for every number.
 
-**Track:** Real World Assets · **Live:** https://pulse.zen-web.workers.dev · **Repo:** https://github.com/notwen123/PULSE
+**Track:** Real World Assets · **Live:** https://pulse.zen-web.workers.dev · **Video:** https://www.youtube.com/watch?v=PFT8FbPk0Cc · **Repo:** https://github.com/notwen123/PULSE
 
 ## The 60-second path
 
