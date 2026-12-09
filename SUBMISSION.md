@@ -17,6 +17,7 @@ Paste-ready text for the DoraHacks BUIDL page, the X post and the demo video. Fi
 - Code: https://github.com/notwen123/PULSE
 - Judge in 60 seconds: https://github.com/notwen123/PULSE/blob/main/JUDGE.md
 - Video: https://www.youtube.com/watch?v=PFT8FbPk0Cc
+- Deck (PDF): https://drive.google.com/file/d/1V9UHDe65_juwTihzBXf5Bpp_O15Drt-X/view
 - X post: (paste the post link)
 
 ### The problem
